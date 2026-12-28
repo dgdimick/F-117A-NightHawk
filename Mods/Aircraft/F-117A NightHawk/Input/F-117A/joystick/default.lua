@@ -36,6 +36,10 @@ join(res.keyCommands,{
 {down = 10997, name = _('MFD - CAUTION Page'), category = _('MFD')},
 {down = 11403, name = _('MFD MAP - Range Increase'), category = _('MFD')},
 {down = 11402, name = _('MFD MAP - Range Decrease'), category = _('MFD')},
+-- Client instruments. No default assignments.
+{down = 11489, name = _('G-Meter - Reset Peaks (FLIGHT RST)'), category = _('Instruments')},
+{down = 11498, name = _('Bingo Fuel - Decrease 500 lb'), category = _('Instruments')},
+{down = 11499, name = _('Bingo Fuel - Increase 500 lb'), category = _('Instruments')},
 -- Cautions, interior lights, HUD knobs (Cockpit/Scripts/SYSTEM/ext_sys.lua)
 {down = 10953, name = _('WARNING/CAUTION - Master Caution Reset'), category = _('Cautions')},
 {down = 10954, name = _('LT TEST - Lamp Test (next lamp)'), category = _('Cautions')},

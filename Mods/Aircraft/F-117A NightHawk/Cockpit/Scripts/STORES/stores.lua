@@ -77,8 +77,15 @@ local MFDB = {bingo = BINGO_INIT_LB, h_bingo = param("F117_BINGO_LB"), PRESS = 0
               int = 0, int_echo = 0, int_sync_t = 2.0, h_int = param("F117_RIPPLE_INT")}
 -- Shared by the cockpit knob and both FUEL pages, in pounds.
 MFDB.bingo_down, MFDB.bingo_up = 11498, 11499
+MFDB.g_reset = 11489
+dev:listen_command(MFDB.g_reset)
 dev:listen_command(MFDB.bingo_down)
 dev:listen_command(MFDB.bingo_up)
+function MFDB.reset_peaks()
+	FLT.reset()
+	param("F117_G_RESET"):set(1)  -- consumed once by the analog peak hands
+end
+
 function MFDB.step_bingo(direction)
 	local lb = MFDB.bingo + direction * BINGO_STEP_LB
 	MFDB.bingo = math.max(BINGO_MIN_LB, math.min(BINGO_MAX_LB, lb))
@@ -295,6 +302,10 @@ for i = 1, STORES_MAX do
 end
 
 function SetCommand(command, value)
+	if command == MFDB.g_reset then
+		if value ~= 0 then MFDB.reset_peaks() end
+		return
+	end
 	if command == MFDB.bingo_down or command == MFDB.bingo_up then
 		if value ~= 0 then MFDB.step_bingo(command == MFDB.bingo_up and 1 or -1) end
 		return
@@ -332,8 +343,7 @@ elseif cur == MFD_PAGE_ENG and ENG_OSB[n] then
 			elseif extra == "BNG+" or extra == "BNG-" then
 				MFDB.step_bingo(extra == "BNG+" and 1 or -1)
 			elseif extra == "RST" and cur == 3 then
-				FLT.reset()
-				param("F117_G_RESET"):set(1)  -- consumed once by the analog peak hands
+				MFDB.reset_peaks()
 			elseif extra == "JKR-" or extra == "JKR+" or extra == "RST" then
 				FUEL.press(extra)
 			elseif extra == "WPN" then

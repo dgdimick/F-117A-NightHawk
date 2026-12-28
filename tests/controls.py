@@ -145,3 +145,63 @@ for side in ("L", "R"):
     press(side,13)
     press(side,19)
 print("Both FLIGHT resets, peak capture, ground reset and shared warning threshold passed")
+
+# Resolve commands from the completed joystick profile after filtering and renaming.
+profile = LuaRuntime()
+profile.execute("""
+    function external_profile() return {keyCommands={}, axisCommands={}} end
+    function defaultDeviceAssignmentFor() return {} end
+    -- Supply distinct stand-ins for the stock DCS commands filtered by the profile.
+    setmetatable(_G, {__index=function(_, k)
+        if k:match("^iCommand") then return k end
+    end})
+    function _(name) return name end
+    function join(t,rows) for _,row in ipairs(rows) do table.insert(t,row) end end
+""")
+buttons = profile.execute(Path("Input/F-117A/joystick/default.lua").read_bytes()).keyCommands
+bindings = {b.name:b.down for b in buttons.values() if b.category == "Instruments"}
+assert len(bindings) == 3
+
+
+def joystick(name):
+    cmd = bindings[name]
+    assert stores.listened[cmd]
+    stores.SetCommand(cmd, 1)
+    stores.SetCommand(cmd, 0)
+
+
+joystick("Bingo Fuel - Decrease 500 lb")
+assert get("F117_BINGO_LB") == 12000
+joystick("Bingo Fuel - Increase 500 lb")
+assert get("F117_BINGO_LB") == 12500
+assert sample(3) == (1,3)
+assert sample(-0.5) == (-0.5,3)
+stores.FLT.pk_g, stores.FLT.pk_aoa = 3, 8
+joystick("G-Meter - Reset Peaks (FLIGHT RST)")
+assert stores.FLT.pk_g is None and stores.FLT.pk_aoa is None
+assert sample(1.1) == (1.1,1.1)
+assert sample(2) == (1.1,2)
+print("Joystick profile and all three command routes passed")
+
+# Exercise the real caution-panel block with a powered/unpowered test cockpit.
+i = source.index("BX.OXY_LOW_L =")
+sys_lua.execute(source[i:source.index("\n",i)])
+i = source.index("local cell = {}")
+j = source.index('\n\tend',source.index('set("F117_CAUT_CELL_"',i))
+sys_lua.execute("""
+    BX.APU = {on=true}
+    BX.EGT_WARN, BX.LIMIT_MACH = 900, 1
+    fuel_lbs, FUEL_LOW_LBS, hyd_pc1, hyd_pc2 = 6000, 1000, 3000, 3000
+    ftit_l, ftit_r, oil_l, oil_r, mach = 0, 0, 30, 30, 0
+    function panel_step(have_power, test)
+        BX.lamp_test = test
+""" + source[i:j] + "\nend")
+for level, power, test, expected in (
+    (5, True, 0, 0), (1.01, True, 0, 0), (1, True, 0, 1),
+    (0, True, 0, 1), (0, False, 0, 0), (5, True, 1, 1),
+    (5, False, 1, 0), (5, True, 0, 0),
+):
+    system.BX.lox = level
+    system.panel_step(power, test)
+    assert get("F117_CAUT_CELL_17") == expected
+print("OXY LOW threshold, lamp test, power and recovery passed")

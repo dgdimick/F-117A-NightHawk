@@ -4,17 +4,32 @@ Private workspace for reviewing the Burning Skies DCS cockpit. The starting poin
 
 ## Client cockpit update
 
-These four Lua changes keep the original F-117A aircraft and use its existing controls. Install on the pilot's PC only. The mission, server and other pilots can use the existing build.
+These cockpit changes keep the original aircraft type. Install them on the pilot's PC. Restart the DCS client once after copying the files.
+
+### OXY LOW
+
+The powered warning panel lights OXY LOW at or below 1.0 L on the 5 L gauge. This is a project setting (20% reserve). The lamp follows the existing simulated liquid oxygen quantity and respects lamp test and loss of power. At the mod's 0.5 L/hour rate it takes about eight hours to reach the threshold from full. Lamp test checks the light immediately.
+
+### Assigning joystick buttons
+
+Open **Options → Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
+
+| Command | Action |
+| --- | --- |
+| G-Meter - Reset Peaks (FLIGHT RST) | Reset both G peak hands to the current load and clear the FLIGHT page G and AoA peaks from any page. |
+| Bingo Fuel - Decrease 500 lb | Lower the shared threshold one step per press. |
+| Bingo Fuel - Increase 500 lb | Raise the shared threshold one step per press. |
 
 - **G meter**. On either MFD, select MENU, FLIGHT, then RST (button 6). Both peak hands return to the current G reading. The display also clears peak G and angle of attack. The automatic reset at rest still works.
 - **Bingo fuel**. Hover over the Bingo knob. Left click or wheel down lowers the threshold. Right click or wheel up raises it. Each step is 500 lb, from 500 to 13,000 lb. The initial setting is 3,000 lb. Both FUEL pages and the caution share the same number.
 
-For v1.1.0, back up the following files in your Saved Games aircraft folder and copy these four files into their matching locations. Restart the pilot's DCS client before testing. Restore the backup to roll back.
+For a fresh v1.1.0 installation, back up the following files in your Saved Games aircraft folder and copy these five files into their matching locations. Restart the pilot's DCS client before testing. Restore the backup to roll back.
 
 - `Clickable/Cockpit/Scripts/clickabledata.lua`
 - `Clickable/Cockpit/Scripts/SYSTEMS/clickable.lua`
 - `Cockpit/Scripts/STORES/stores.lua`
 - `Cockpit/Scripts/SYSTEM/ext_sys.lua`
+- `Input/F-117A/joystick/default.lua`
 
 ## Project history
 

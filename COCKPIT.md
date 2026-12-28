@@ -18,13 +18,14 @@ The active `Cockpit/Scripts/mainpanel_init.lua` registered 293 distinct animatio
 | --- | --- | --- | --- |
 | 1 | G-meter reset | FLIGHT RST now clears the digital peaks and sets the analog hands to the current load. | After a turn, press RST in level flight on either display. Verify the peak needles return to about 1 G and can record fresh peaks. FUEL RST should only clear fuel used. |
 | 2 | Bingo fuel knob | The knob and FUEL buttons share the same setting. | Verify a 3,000 lb start, 500 lb steps and stops at 500 and 13,000 lb. Set the threshold just above and below remaining fuel to check the warning. |
+| 3 | OXY LOW | Caution cell 17 follows the oxygen gauge at or below 1 litre with panel power. | Check lamp test with full oxygen, then verify the lamp clears when test ends. The offline test injects low oxygen and checks both sides of the threshold. |
+| 4 | Joystick commands | The joystick profile shares the FLIGHT reset and Bingo actions with the cockpit. | Bind all three under Instruments. Check reset from another page and confirm one 500 lb change per press on either FUEL page. |
 
 ## Proposed work
 
 | Priority | Control | Current behavior | Acceptance test after implementation |
 | --- | --- | --- | --- |
-| 3 | CDU BIT INH | Key 8 animates. SYSTEM/ext_sys.lua has no dedicated action for it. | If a display test is desired, light all segments temporarily and restore the previous page and entry without changing stored data. |
-| 4 | OXY LOW | The oxygen gauge decreases over time. Caution cell 17 only lights during test. | Agree on a threshold, then test the powered lamp above and below it and during lamp test. |
+| 1 | CDU BIT INH | Key 8 animates. SYSTEM/ext_sys.lua has no dedicated action for it. | If a display test is desired, light all segments temporarily and restore the previous page and entry without changing stored data. |
 
 EDIT, RCRD and TM/SRCH currently animate without assigned commands. Define their intended functions before mapping them. The left and right fuel counters divide total fuel equally. Independent tank readings require a source of per-side fuel data.
 

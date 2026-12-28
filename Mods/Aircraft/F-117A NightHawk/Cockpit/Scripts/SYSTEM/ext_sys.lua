@@ -329,6 +329,7 @@ end
 -- with values update() already has; kept in BX so update() gains no upvalues (Lua 5.1 limit).
 BX.gmax, BX.gmin, BX.lox = 1, 1, 5
 BX.g_reset = get_param_handle("F117_G_RESET")
+BX.OXY_LOW_L = 1  -- simulated reserve: 20% of the 5-litre gauge
 -- Counter drums show whole digits (a continuously rolling units drum flickered with the
 -- small jitter of the engine values). The value is smoothed a little first, so a digit
 -- does not chatter when the value sits on a boundary.
@@ -2120,6 +2121,7 @@ function update()
 		cell[4] = math.min(hyd_pc1, hyd_pc2) < 1500
 		cell[6], cell[36] = ftit_l > BX.EGT_WARN, ftit_r > BX.EGT_WARN
 		cell[16], cell[26] = oil_l < 10, oil_r < 10
+		cell[17] = BX.lox <= BX.OXY_LOW_L  -- OXY LOW, panel argument 1237
 		cell[28] = (not BX.APU.on) and not airborne                    -- APU OFF (advisory, on the ground) ...
 			and not (rpm_l >= GEN_ONLINE_RPM and rpm_r >= GEN_ONLINE_RPM)   -- ... not needed once both engines run
 		cell[29] = (master ~= nil) and ((master.L and rpm_l > 1 and rpm_l < GEN_ONLINE_RPM)
