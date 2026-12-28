@@ -1,6 +1,8 @@
 # F-117A NightHawk cockpit project
 
-Private workspace for reviewing the Burning Skies DCS cockpit. The starting point is Chazz Barramundi's F-117A NightHawk v1.1.0 with the external model by JINXX.
+> **Chazz Barramundi created the F-117A NightHawk mod.** This repository is where I develop and test proposed changes. I send them to Chazz for review, and he decides which changes to include in official releases of his mod.
+
+The Burning Skies DCS cockpit project starts from Chazz's F-117A NightHawk v1.1.0 with the external model by JINXX.
 
 ## Aircraft Lua changes and radar cross section
 
