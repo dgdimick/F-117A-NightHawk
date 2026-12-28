@@ -104,6 +104,18 @@ For a fresh v1.1.0 installation, back up the following files in your Saved Games
 - [Cockpit audit](COCKPIT.md) identifies switches and gauges to test, traces their Lua connections and records the earlier aircraft-name experiment.
 - [Original instructions](F-117A%20README.txt) cover the stock installation, controls and export scripts. Keep the aircraft folder named `F-117A NightHawk`.
 
+## Submitting changes
+
+I review pull requests and decide which changes to merge into `main`. You can submit a change from your own copy of the repository.
+
+1. Sign in to GitHub and [fork F-117A NightHawk](https://github.com/dgdimick/F-117A-NightHawk/fork).
+2. In your fork, create a branch from `main` for one fix or feature. Give it a descriptive name like `fix-fuel-gauge`.
+3. Make your changes and run the [offline checks](#offline-checks) below. If you can, try the change in DCS. Commit your work and push the branch to your fork.
+4. In your fork, select **Contribute > Open pull request**. Check that the base is `dgdimick/F-117A-NightHawk` on `main` and the compare branch is your branch.
+5. Explain what changed, why, and how I can test it. Include your DCS version and test results, and mention anything you couldn't verify. For visual changes, a cockpit screenshot helps. Select **Create pull request**.
+
+If I request revisions, push them to the same branch. GitHub updates the open pull request automatically.
+
 ## Offline checks
 
 Use Python 3.9 or later with a virtual environment at the project root.
