@@ -8,18 +8,18 @@ local green = {0, 255, 60, 255}
 local status = MakeFont(face, green)
 local seconds, ready = "F117_TV_WARM_SEC", "F117_TV_READY"
 
-local function label(id, font, y, size, param, caption, fmt, x, align)
+local function label(id, font, y, size, param, caption, fmt, x, align, reading)
 	local e = CreateElement "ceStringPoly"
 	e.name = "F117_TV_" .. id
 	e.material = font
 	e.alignment = align or "CenterCenter"
 	e.stringdefs = {size, size * 0.85, 0, 0}
 	e.init_pos = {x or 0, y}
-	e.element_params = {param}
+	e.element_params = {param, reading}
 	e.controllers = {{"parameter_in_range", 0, 0.5, 99.5}}
 	if fmt then
 		e.formats = {fmt}
-		e.controllers[2] = {"text_using_parameter", 0, 0}
+		e.controllers[2] = {"text_using_parameter", reading and 1 or 0, 0}
 	else
 		e.value = caption
 	end
@@ -39,6 +39,15 @@ mode("STBY", "CAM STBY")
 mode("IR", "CAM IR")
 mode("IR_LSR", "CAM IR/LSR")
 label("NIGHT_LABEL", status, 0.80, 0.006, "F117_TV_NIGHT", "NIGHT TV", nil, 0.86, "RightCenter")
+
+-- Gate by bus power, not by the reading: zero and below-sea-level altitudes are valid.
+-- Keep the heading below the camera row and the two lower corners clear of the crosshair.
+local function instrument(id, format, reading, x, y, alignment)
+	label(id, status, y, 0.0055, "F117_MAIN_BUS", nil, format, x, alignment, reading)
+end
+instrument("HEADING", "HDG %03.0f", "F117_TV_HDG", 0, 0.64, "CenterCenter")
+instrument("AIRSPEED", "IAS %.0f KT", "F117_IAS_KTS", -0.86, -0.80, "LeftCenter")
+instrument("ALTITUDE", "ALT %.0f FT", "F117_TV_ALT_FT", 0.86, -0.80, "RightCenter")
 
 local lamp = CreateElement "ceMeshPoly"
 lamp.name = "F117_TV_READY_LIGHT"

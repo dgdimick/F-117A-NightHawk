@@ -59,15 +59,21 @@ assert env.dev[393] and env.BX.IRADS.TV_NIGHT == 393
 env.BX.ag_mode = True
 
 
-def draw(steps=1):
+def draw(steps=1, with_flight=False):
     for _ in range(steps):
         env.tick()
     visible = {}
     for name, e in env.nodes.items():
+        if not with_flight and e.element_params[1] == "F117_MAIN_BUS":
+            continue
         v = env.params[e.element_params[1]]
         _, _, lo, hi = list(e.controllers[1].values())
         if lo < v < hi:
-            visible[name] = e.formats[1] % v if e.formats else e.value
+            if e.formats:
+                index = e.controllers[2][2] + 1  # DCS parameter indices start at zero.
+                visible[name] = e.formats[1] % env.params[e.element_params[index]]
+            else:
+                visible[name] = e.value
     return visible
 
 
@@ -131,3 +137,49 @@ assert draw() == {**ir, **night}
 env.BX.ag_mode = False
 assert draw() == {}
 print("Center TV: 45 seconds, READY, OFF/STBY, IR, IR/LSR, Night TV press/release, power and A/G gates passed")
+
+# Feed raw simulator units through the original instrument conversion expressions.
+def script_line(prefix):
+    return next(" ".join(line.split()) for line in source.splitlines()
+                if " ".join(line.split()).startswith(prefix))
+
+
+for key in ("MS_TO_KTS", "M_TO_FT", "RAD_TO_DEG"):
+    lua.execute(script_line("local " + key + " ").removeprefix("local "))
+lua.execute("function flight()\n" + "\n".join(script_line(prefix) for prefix in (
+    "local ias_kts = read(", "local alt_ft ", 'local hdg = (read("getMagneticHeading")',
+    'set("F117_IAS_KTS",', 'set("F117_TV_HDG",', 'set("F117_TV_ALT_FT",',
+)) + "\nend")
+
+
+def fly(deg, knots, feet):
+    sensors = {"getMagneticHeading": deg / env.RAD_TO_DEG,
+               "getIndicatedAirSpeed": knots / env.MS_TO_KTS,
+               "getBarometricAltitude": feet / env.M_TO_FT}
+    env.read = sensors.__getitem__
+    env.flight()
+    return draw(with_flight=True)
+
+
+env.params.F117_MAIN_BUS = 1
+env.BX.ag_mode = True
+for pos in (0,1,2,3):
+    pod.pos = pos
+    screen = fly(359.9,0,-120)
+    assert screen["F117_TV_HEADING"] == "HDG 000"
+    assert screen["F117_TV_AIRSPEED"] == "IAS 0 KT"
+    assert screen["F117_TV_ALTITUDE"] == "ALT -120 FT"
+env.SetCommand(393, 1)
+screen = fly(90, 240, 12000)
+assert {**lsr, **night}.items() <= screen.items()
+assert screen["F117_TV_HEADING"] == "HDG 090"
+screen = fly(8.8,254.8,16500.2)
+assert screen["F117_TV_HEADING"] == "HDG 009"
+assert screen["F117_TV_AIRSPEED"] == "IAS 255 KT"
+assert screen["F117_TV_ALTITUDE"] == "ALT 16500 FT"
+assert fly(-1,0,0)["F117_TV_HEADING"] == "HDG 359"
+assert fly(0,0,0)["F117_TV_ALTITUDE"] == "ALT 0 FT"
+env.params.F117_MAIN_BUS = 0
+env.BX.main_on = False
+assert draw(with_flight=True) == {}
+print("Center TV flight data: north wrap, IAS, signed barometric feet, zero, camera modes, Night TV and power passed")

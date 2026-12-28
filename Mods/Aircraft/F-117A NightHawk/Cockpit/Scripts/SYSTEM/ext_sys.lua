@@ -1847,6 +1847,9 @@ function update()
 	set("F117_PITCH_DEG", pitch * pwr_level + (1 - pwr_level) * -25)
 	set("F117_ROLL_DEG",  roll * pwr_level + (1 - pwr_level) * 30)
 	set("F117_HDG_DEG",   hdg)
+	-- Center TV repeats the cockpit instruments. Round first so north never displays as 360.
+	set("F117_TV_HDG", math.floor(hdg + 0.5) % 360)
+	set("F117_TV_ALT_FT", math.floor(alt_ft + 0.5))
 	set("F117_SLIP",      clamp(beta / 8, -1, 1))
 	set("F117_TURN",      clamp(yawrate / 6, -1, 1))   -- full deflection = 2x standard rate
 

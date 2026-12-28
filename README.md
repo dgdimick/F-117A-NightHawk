@@ -8,6 +8,14 @@ These cockpit changes keep the original aircraft type. Install them on the pilot
 
 ### Center TV camera status
 
+The powered center TV repeats the pilot's local flight instruments along its edges, even in camera OFF and STBY:
+
+- **HDG** at the upper center, below the status row, is magnetic heading in degrees. North reads 000.
+- **IAS** at lower left is indicated airspeed in knots.
+- **ALT** at lower right is barometric altitude in feet, including negative values below sea level.
+
+The three readings are custom simulator aids. Their exact positions and labels have not been confirmed on a production F-117A. Compare them with the HSI, airspeed indicator and altimeter in DCS. Check the overlay in daylight and night video, including a banked turn. No changes are required on the server.
+
 With power on, check the upper left of the center TV for **CAM OFF**, **CAM STBY**, **CAM IR**, or **CAM IR/LSR**. The last two indicate the selected camera mode. IR/LSR does not confirm that the laser is firing.
 
 In STBY the amber countdown starts at 00:45. The green READY square follows the existing FLIR lamp. OFF pauses the countdown. Removing main power blanks the display, and the mod's engine shutdown logic clears the accumulated warm-up.
@@ -36,7 +44,7 @@ The powered warning panel lights OXY LOW at or below 1.0 L on the 5 L gauge. Thi
 
 ### Assigning joystick buttons
 
-Open **Options ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
+Open **Options ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
 
 | Command | Action |
 | --- | --- |
@@ -80,4 +88,4 @@ The check compiles the Lua files and simulates DCS calls to check the aircraft d
 
 ## Credits and license
 
-F-117A NightHawk mod ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.
+F-117A NightHawk mod ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.
