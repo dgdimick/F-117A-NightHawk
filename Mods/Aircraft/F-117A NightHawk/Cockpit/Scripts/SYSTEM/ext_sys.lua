@@ -602,28 +602,48 @@ BX.CDU = {fmt = 0, knob = 5, sel = 1, sp = {}, ent = nil, err_t = 0, dirty = tru
 for c = 12000, 12025 do dev:listen_command(c) end
 for c = 12040, 12042 do dev:listen_command(c) end
 dev:listen_command(11979)       -- from the autopilot (STR mode): arrived, select the next steerpoint that is set
+-- EDIT keeps a private draft. The route and the export bridge see only committed data.
+function BX.cdu_edit()
+	local C = BX.CDU
+	get_param_handle("F117_OPEN_STEER"):set(1)
+	if C.ent then return end  -- preserve an entry already in progress
+	local old = C.sp[C.sel] or {}
+	C.edit = {lat = old.lat, lon = old.lon, alt = old.alt}
+	C.ent = {field = 1, buf = ""}
+	C.dirty, C.alt_show, C.err_t = true, nil, 0
+	BX.CDUD.test_t, BX.CDUD.t = nil, 0
+end
+
 function BX.cdu_next()
 	local C = BX.CDU
 	for i = C.sel + 1, C.N do                                   -- the next one that is set; none after the last (no wrap)
-		if C.sp[i] then C.sel = i; C.dirty = true return end
+		if C.sp[i] then
+			-- Never commit a pending edit to a different point after automatic advance.
+			if C.edit then C.edit, C.ent = nil, nil; BX.cdu_err() end
+			C.sel = i; C.dirty = true return
+		end
 	end
 end
 -- MARK on the MFD MAP page (STORES/map.lua, command 13090 = MAP_CMD_MARK): store the present position in the first
 -- free steerpoint (nothing is overwritten) and answer with its number, 0 = no position or all 20 are set
 dev:listen_command(13090)
 BX.MAP_MARK_SEQ = 0
-function BX.cdu_mark()
+function BX.store_position(record)
 	local C = BX.CDU
-	local p, slot = C.pos, 0
-	if p.lat and p.lon then
-		for i = 1, C.N do
-			if not C.sp[i] then
-				C.sp[i] = {lat = p.lat, lon = p.lon, alt = p.alt}
-				slot, C.dirty = i, true
-				break
-			end
+	for i = 1, C.N do
+		if not C.sp[i] and not (C.edit and i == C.sel) then
+			local p = C.pos
+			if not (p.lat and p.lon) then return -1 end
+			if record and (not p.alt or not C.fix_age or C.fix_age >= 3) then return -1 end
+			C.sp[i] = {lat = p.lat, lon = p.lon, alt = p.alt}
+			C.dirty = true
+			return i
 		end
 	end
+	return 0
+end
+function BX.cdu_mark()
+	local slot = math.max(0, BX.store_position())
 	BX.MAP_MARK_SEQ = BX.MAP_MARK_SEQ + 1
 	get_param_handle("F117_MAP_MARK_SP"):set(slot)
 	get_param_handle("F117_MAP_MARK_SEQ"):set(BX.MAP_MARK_SEQ)
@@ -639,6 +659,38 @@ function BX.cdu_poll_adv()
 		BX.STR_ADV_SEEN = v
 	end
 end
+-- Local mode panel. RCRD uses the existing ownship feed; the stopwatch uses simulation time.
+function BX.mp_press(i)
+	local mp = BX.MP
+	if i == 3 then
+		BX.cdu_edit()
+	elseif i == 6 then
+		mp.record, mp.flash = BX.store_position(true), 3
+	elseif i == 13 then
+		if mp.running then mp.running = false
+		elseif mp.elapsed then mp.elapsed = nil
+		else mp.running, mp.elapsed = true, 0 end
+	end
+end
+
+function BX.mp_update(set, dt)
+	local mp = BX.MP
+	if mp.flash then
+		mp.flash = mp.flash - dt
+		if mp.flash <= 0 then mp.record, mp.flash = nil, nil end
+	end
+	set("F117_REC_RESULT", mp.record or -2)  -- -2 idle, -1 no feed, 0 full, 1..20 saved
+	if mp.running then mp.elapsed = mp.elapsed + dt end
+	local sec = math.floor((mp.elapsed or 0) + 0.00001)
+	if sec ~= mp.last_sec then
+		mp.last_sec = sec
+		set("F117_TM_H", math.floor(sec / 3600) % 100)
+		set("F117_TM_M", math.floor(sec / 60) % 60)
+		set("F117_TM_S", sec % 60)
+	end
+	set("F117_TM_STATE", mp.running and 1 or (mp.elapsed and 2 or 0))
+end
+
 BX.CDU.DIGIT = {[12]=1,[13]=2,[14]=3,[15]=4,[16]=5,[17]=6,[18]=7,[19]=8,[20]=9,[22]=0}
 -- digits typed -> degrees (nil if out of range); lon has 3 degree digits
 function BX.cdu_parse(buf, lon, fmt)
@@ -702,6 +754,10 @@ function BX.cdu_key(k)
 		return
 	end
 	local e, dg = C.ent, BX.CDU.DIGIT[k]
+	if C.edit and k == 21 then
+		C.edit, C.ent, C.err_t = nil, nil, 0
+		return
+	end
 	if not e then
 		if k == 17 then C.ent = {field = 1, buf = "", hem = nil}
 		elseif k == 14 then C.ent = {field = 3, buf = ""}
@@ -735,22 +791,32 @@ function BX.cdu_key(k)
 	end
 	if k == 23 then                                          -- ENTR
 		if e.field == 3 then
-			local s = C.sp[C.sel]
+			local s = C.edit or C.sp[C.sel]
 			if not s then BX.cdu_err() C.ent = nil return end
 			if #e.buf > 0 then s.alt = tonumber(e.buf) * 0.3048 end
+			if C.edit then C.sp[C.sel], C.edit = s, nil end
 			C.ent = nil
 			C.alt_show = 3                                    -- s: the CDU windows keep showing the altitude
 			return
 		end
-		if not e.hem or #e.buf < 4 then BX.cdu_err() return end
-		local deg = BX.cdu_parse(e.buf, e.field == 2, C.fmt)
-		if not deg then BX.cdu_err() return end
-		if e.hem == 2 then deg = -deg end
+		local deg
+		if C.edit and not e.hem and e.buf == "" then
+			-- ENTR on an untouched field retains the original full-precision coordinate.
+			if e.field == 1 then deg = C.edit.lat else deg = C.edit.lon end
+			if not deg then BX.cdu_err() return end
+		else
+			if not e.hem or #e.buf < 4 then BX.cdu_err() return end
+			deg = BX.cdu_parse(e.buf, e.field == 2, C.fmt)
+			if not deg then BX.cdu_err() return end
+			if e.hem == 2 then deg = -deg end
+		end
 		if e.field == 1 then
+			if C.edit then C.edit.lat = deg end
 			e.lat = deg; C.ent = {field = 2, buf = "", hem = nil, lat = deg}
 		else
 			local old = C.sp[C.sel]
-			C.sp[C.sel] = {lat = e.lat, lon = deg, alt = old and old.alt}
+			if C.edit then C.edit.lon = deg
+			else C.sp[C.sel] = {lat = e.lat, lon = deg, alt = old and old.alt} end
 			C.ent = {field = 3, buf = ""}                       -- then the altitude (ENTR with nothing typed keeps it)
 		end
 	end
@@ -760,7 +826,7 @@ function BX.cdu_cmd(command, value)
 		local v = value or 0
 		if command == 12040 then BX.CDU.pos.lat = v / 60000
 		elseif command == 12041 then BX.CDU.pos.lon = v / 60000
-		else BX.CDU.pos.alt = v end
+		else BX.CDU.pos.alt = v; BX.CDU.fix_age = 0 end
 		return
 	end
 	if (value or 1) == 0 then return end
@@ -783,6 +849,7 @@ end
 -- publish: rows for the MFD page and the bridge (only when something changed)
 function BX.cdu_publish(set, dt)
 	local C = BX.CDU
+	if C.fix_age then C.fix_age = C.fix_age + dt end
 	if C.err_t > 0 then
 		C.err_t = C.err_t - dt
 		if C.err_t <= 0 then C.dirty = true end
@@ -806,20 +873,22 @@ function BX.cdu_publish(set, dt)
 	local e, fmt = C.ent, C.fmt
 	set("F117_SP_FMT", fmt)
 	set("F117_SP_SEL", C.sel)
+	set("F117_SP_EDIT", C.edit and 1 or 0)
 	set("F117_SP_ERR", C.err_t > 0 and 1 or 0)
 	set("F117_SP_FIELD", e and e.field or 0)
 	set("F117_SP_NDIG", e and #e.buf or 0)
-	local cur = C.sp[C.sel]
+	local cur = C.edit or C.sp[C.sel]
 	-- rows 1 / 2 = latitude / longitude, row 3 = altitude (feet): the entry in progress, else the selected steerpoint
 	for r = 1, 2 do
 		local lon = (r == 2)
 		local hem, f1, f2, f3, act = 0, 0, 0, 0, 0
-		if e and e.field == r then
-			hem = e.hem or 0; act = 1
+		if e and e.field == r then act = 1 end
+		if act == 1 and (not C.edit or e.hem) then
+			hem = e.hem or 0
 			f1, f2, f3 = BX.cdu_buf_fields(e.buf, lon, fmt)
 		else
 			local deg
-			if e and e.field < 3 then
+			if e and e.field < 3 and not C.edit then
 				if r == 1 then deg = e.lat end
 			elseif cur then
 				deg = lon and cur.lon or cur.lat
@@ -835,7 +904,7 @@ function BX.cdu_publish(set, dt)
 	end
 	set("F117_SP_ALT", BX.cdu_alt_ft() or 0)
 	set("F117_SP_ALT_ACT", (e and e.field == 3) and 1 or 0)
-	set("F117_SP_ALT_SET", (e and e.field == 3) and 1 or ((not e and cur and cur.alt) and 1 or 0))
+	set("F117_SP_ALT_SET", (e and e.field == 3) and 1 or (((not e or C.edit) and cur and cur.alt) and 1 or 0))
 	-- list window: 8 rows around the selection
 	local top = math.max(1, math.min(C.N - 7, C.sel - 3))
 	for r = 1, 8 do
@@ -937,18 +1006,18 @@ function BX.cdud_publish(set, info)
 	X.t = 0.1
 	local knob = C.knob
 	local rows = {U = {}, T = {}, L = {}, D = {}}
-	local pos, cur = C.pos, C.sp[C.sel]
+	local pos, cur = C.pos, C.edit or C.sp[C.sel]
 	local function sp_rows()
 		local e, fmt = C.ent, C.fmt
 		for r = 1, 2 do
 			local lon = (r == 2)
 			local hem, f1, f2, f3 = 0, 0, 0, 0
-			if e and e.field == r then
+			if e and e.field == r and (not C.edit or e.hem) then
 				hem = e.hem or 0
 				f1, f2, f3 = BX.cdu_buf_fields(e.buf, lon, fmt)
 			else
 				local deg
-				if e and e.field < 3 then if r == 1 then deg = e.lat end
+				if e and e.field < 3 and not C.edit then if r == 1 then deg = e.lat end
 				elseif cur then deg = lon and cur.lon or cur.lat end
 				if deg then hem = (deg < 0) and 2 or 1; f1, f2, f3 = BX.cdu_split(deg, fmt) end
 			end
@@ -1624,6 +1693,7 @@ function SetCommand(command, value)
 		if (value or 1) ~= 0 then
 			local i = command - BX.MP.CMD0
 			BX.MP.pressed[i] = BUTTON_PRESS_TIME   -- push the button in (see update)
+			if BX.main_on then BX.mp_press(i) end
 			local c = BX.MP.cmd[i]
 			if c then
 				pcall(dispatch_action, nil, c)
@@ -2301,6 +2371,7 @@ function update()
 	-- mode-select panel: buttons in while pressed, then back out; the active mode's legend lit
 	do
 		local mp = BX.MP
+		BX.mp_update(set, update_time_step)
 		local alt_on = (mp.alt_sw:get() or 0) > 0.5
 		set("F117_AV_MODE", mp.mode)                       -- avionics master mode (105 NAV, 111 A/G ...): NAV page
 		local apm = math.floor((tonumber(mp.ap_mode:get()) or 0) + 0.5)
@@ -2311,6 +2382,8 @@ function update()
 			mp.pressed[i] = (t > 0) and (t - update_time_step) or nil
 			local lit = (mp.lamp_mode[i] ~= nil and mp.lamp_mode[i] == mp.mode) or (i == mp.ALT and alt_on)
 				or (mp.ap_lamp[i] ~= nil and mp.ap_lamp[i] == apm) or (i == mp.SPD and spd_on)
+			lit = lit or (i == 3 and BX.CDU.edit) or (i == 6 and mp.record and mp.record > 0)
+				or (i == 13 and mp.running)
 			set(mp.lamp[i], (lit and BX.main_on) and 1 or 0)
 		end
 	end

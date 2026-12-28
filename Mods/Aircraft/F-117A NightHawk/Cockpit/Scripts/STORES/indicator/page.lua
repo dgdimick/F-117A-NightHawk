@@ -511,6 +511,10 @@ end
 -- indicator with bank scale, speed tape (left), altitude tape (right), climb / descent bar, AoA and G dials.
 do
 	local pg = page_root(3)
+	-- Fixed-width stopwatch in the upper right, clear of the autopilot and heading tape.
+	fnumber("%02.0f:", "F117_TM_H", 0.67, 1.13, "L", pg, 0.8)
+	fnumber("%02.0f:", "F117_TM_M", 0.84, 1.13, "L", pg, 0.8)
+	fnumber("%02.0f",  "F117_TM_S", 1.01, 1.13, "L", pg, 0.8)
 	local function P(n) return "F117_FLT_" .. n end
 	local AP_TEXT = {[0] = "AP OFF", "AP ATT HOLD", "AP ALT BANK", "AP LEVEL",
 	                 "AP BARO ALT", "AP RDR ALT", "AP HDG HOLD"}
@@ -527,6 +531,9 @@ do
 	local function gate(parm, lo, hi, parent)
 		return node(parent or pg, 0, 0, {parm}, {{"parameter_in_range", 0, lo, hi}})
 	end
+	fcreate("TM",   0.62, 1.13, "R", gate("F117_TM_STATE", -0.5, 0.5), nil, nil, 0.8)
+	fcreate("RUN",  0.62, 1.13, "R", gate("F117_TM_STATE",  0.5, 1.5), nil, nil, 0.8)
+	fcreate("STOP", 0.62, 1.13, "R", gate("F117_TM_STATE",  1.5, 2.5), nil, nil, 0.8)
 	local function L(list, w, parent, params, controllers) return lines(list, w or LW, parent or pg, params, controllers, true) end
 	local function frame(x0, y0, x1, y1, parent, params, controllers)
 		return L(polyline({{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}}, true), LW * 0.8, parent, params, controllers)
@@ -857,6 +864,7 @@ do
 	T(pg, "DMS", 0.0, 0.97, "C", SM, "F117_SP_FMT", 0.5, 1.5)
 	T(pg, "SP", -0.95, 0.80, "L", SM)
 	N(pg, "%02.0f", "F117_SP_SEL", -0.65, 0.80, "L", SM)
+	T(pg, "EDIT", 0, 0.80, "C", SM, "F117_SP_EDIT", 0.5, 1.5)
 	T(pg, "INVALID", 0.95, 0.80, "R", SM, "F117_SP_ERR", 0.5, 1.5)
 	-- the three entry lines; coordinates: hemisphere letter, degrees, minutes (DMM: with decimals), seconds (DMS)
 	local fmts = {G(pg, "F117_SP_FMT", -0.5, 0.5), G(pg, "F117_SP_FMT", 0.5, 1.5)}
@@ -907,4 +915,22 @@ do
 			N(dms, "%04.1f", p .. "_" .. h .. "_S", c(17 + b2), y, "R", LS)
 		end
 	end
+end
+
+-- Brief local feedback on either display, independent of the selected MFD page.
+do
+	local msg = CreateElement "ceSimple"
+	msg.name = name("record")
+	msg.init_pos = {0, 0}
+	finish(msg, screen, shown_when("F117_REC_RESULT", -1.5, 20.5))
+	lines({{-0.44, -1.06, 0.44, -1.06}}, 0.14, msg, nil, nil, true, MakeMaterial(nil, {0, 0, 0, 255}))
+	local p, c = shown_when("F117_REC_RESULT", -1.5, -0.5)
+	fcreate("NO POS", 0, -1.06, "C", msg, p, c)
+	p, c = shown_when("F117_REC_RESULT", -0.5, 0.5)
+	fcreate("FULL", 0, -1.06, "C", msg, p, c)
+	local ok = CreateElement "ceSimple"
+	ok.name = name("recorded")
+	ok.init_pos = {0, 0}
+	finish(ok, msg, shown_when("F117_REC_RESULT", 0.5, 20.5))
+	fnumber("RCRD SP %02.0f", "F117_REC_RESULT", 0, -1.06, "C", ok)
 end

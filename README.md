@@ -6,6 +6,14 @@ Private workspace for reviewing the Burning Skies DCS cockpit. The starting poin
 
 These cockpit changes keep the original aircraft type. Install them on the pilot's PC. Restart the DCS client once after copying the files.
 
+### Mode panel below the HUD
+
+- **EDIT** opens STEER on the left MFD, or uses STEER if already on the right. Select a point with the CDU arrows before pressing EDIT. Press ENTR to accept latitude, longitude, then altitude in feet. A blank ENTR keeps the old field. To change just altitude, press ENTR twice, key in feet and press ENTR once more. CLR cancels the draft. Only the final ENTR commits changes. A selection advance drops the draft. Finish an existing keypad entry before starting a new edit.
+- **RCRD** saves the aircraft position and altitude in the first available steerpoint slot without moving the selection. Both side displays show the slot for three seconds. FULL means no free slot. NO POS means no current own-aircraft coordinates from the mod's existing client export bridge. This works with servers that allow the existing position feed. Marks last for this cockpit session.
+- **TM / SRCH** cycles through start, stop and reset. Open FLIGHT on either side to see hours, minutes and seconds at upper right. The timer runs in simulation time across page changes. Its panel lamp lights while running. FLIGHT RST remains the peak reset.
+
+For in-game testing, record a point, open the saved slot, try an altitude change and cancel it with CLR. Check the original altitude before repeating with ENTR. Check the timer while changing pages. All three buttons use existing cockpit click points. No server scripts, mission changes or new export hooks are required.
+
 ### CDU display test
 
 With cockpit power on and the CDU NAV selector out of OFF, press **BIT INH** between DOWN and VIS UPDT. All four CDU windows light every digit segment and decimal point for three seconds. Press BIT INH again to cancel. A different key or a NAV selector turn ends the test and carries out the selected action. Loss of power or switching to OFF also ends the test.
@@ -18,7 +26,7 @@ The powered warning panel lights OXY LOW at or below 1.0 L on the 5 L gauge. Thi
 
 ### Assigning joystick buttons
 
-Open **Options → Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
+Open **Options â†’ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
 
 | Command | Action |
 | --- | --- |
@@ -29,13 +37,14 @@ Open **Options → Controls**, select **F-117A**, and choose **Instruments**. Do
 - **G meter**. On either MFD, select MENU, FLIGHT, then RST (button 6). Both peak hands return to the current G reading. The display also clears peak G and angle of attack. The automatic reset at rest still works.
 - **Bingo fuel**. Hover over the Bingo knob. Left click or wheel down lowers the threshold. Right click or wheel up raises it. Each step is 500 lb, from 500 to 13,000 lb. The initial setting is 3,000 lb. Both FUEL pages and the caution share the same number.
 
-For a fresh v1.1.0 installation, back up the following files in your Saved Games aircraft folder and copy these five files into their matching locations. Restart the pilot's DCS client before testing. Restore the backup to roll back.
+For a fresh v1.1.0 installation, back up the following files in your Saved Games aircraft folder and copy these seven files into their matching locations. Restart the pilot's DCS client before testing. Restore the backup to roll back.
 
 - `Clickable/Cockpit/Scripts/clickabledata.lua`
 - `Clickable/Cockpit/Scripts/SYSTEMS/clickable.lua`
 - `Cockpit/Scripts/STORES/stores.lua`
 - `Cockpit/Scripts/SYSTEM/ext_sys.lua`
 - `Input/F-117A/joystick/default.lua`
+- `Cockpit/Scripts/STORES/indicator/page.lua`
 
 ## Project history
 
@@ -57,4 +66,4 @@ The check compiles the Lua files and simulates DCS calls to check the aircraft d
 
 ## Credits and license
 
-F-117A NightHawk mod © 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.
+F-117A NightHawk mod Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.

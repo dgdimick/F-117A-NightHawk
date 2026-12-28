@@ -52,6 +52,7 @@ local BAY_POS = param("F117_BAY_POS")    -- set by SYSTEM/ext_sys.lua
 --   (click spots around the screen, forwarded by the clickable plugin)
 local PAGE = param("F117_MFD_PAGE")
 local page = MFD_INIT_PAGE.L
+local open_steer = param("F117_OPEN_STEER")
 local CMD_PAGE_NEXT, CMD_PAGE_PREV, CMD_PAGE_DIRECT = 10955, 10956, 10992
 dev:listen_command(CMD_PAGE_NEXT)
 dev:listen_command(CMD_PAGE_PREV)
@@ -548,6 +549,11 @@ function update()
 	end
 
 	---------------------------------------------------------------- MFD pages
+	-- EDIT reuses an existing STEER page or opens the left display.
+	if open_steer:get() > 0 then
+		if MFDB.page_r ~= MFD_PAGE_STEER then page = MFD_PAGE_STEER end
+		open_steer:set(0)
+	end
 	PAGE:set(page)
 	MFDB.P_L:set(page)
 	MFDB.P_R:set(MFDB.page_r)

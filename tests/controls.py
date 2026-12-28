@@ -268,3 +268,110 @@ assert sum(display().values()) == 176
 bx.cdu_cmd(12025, 1)
 assert state.knob == 2 and sum(display().values()) == 0
 print("CDU display test: all 176 segments, timeout, cancel, entry, knob and power passed")
+
+# Exercise the actual mode panel mappings, click forwarding and CDU device together.
+mp_start = source.index("BX.MP = {")
+cdu.execute(source[mp_start:source.index("\nend",mp_start)+4])
+cdu.globals().get_param_handle = mouse.get_param_handle
+bx.main_on = True
+mode_start = source.index("if command >= BX.MP.CMD0")
+cdu.execute("function panel_press(command, value)\n" +
+            source[mode_start:source.index("\n\tend",mode_start)+5] + "\nend")
+mouse.dispatch_action = lambda dev, cmd, *args: cdu.globals().panel_press(cmd, 1)
+
+
+def mp(point):
+    cmd = panel.elements["PNT_MP_" + point].action[1]
+    mouse.SetCommand(cmd, 1)
+    mouse.SetCommand(cmd, 0)
+
+
+state.ent = None
+state.knob = 6
+publish = screen.__setitem__
+mp("T3")
+assert get("F117_OPEN_STEER") == 1 and state.ent.field == 1
+stores.update()
+assert get("F117_MFD_PAGE_L") == 9 and get("F117_OPEN_STEER") == 0
+bx.cdu_publish(publish,0.02)
+assert screen["F117_SP_EDIT"] == 1 and screen["F117_SP_FIELD"] == 1
+assert screen["F117_SP_R1_ACT"] == 1 and screen["F117_SP_ALT_SET"] == 1
+# N 35 00, retain longitude. The bridge should still report the saved latitude.
+for k in (13,14,16,22,22,23,23):
+    bx.cdu_key(k)
+assert state.ent.field == 3
+bx.cdu_publish(publish,0.02)
+assert screen["F117_SPD1_LAT"] == 34.5 and state.edit.lat == 35
+bx.cdu_key(21)
+assert state.sp[1].lat == 34.5 and state.ent is None and state.edit is None
+mp("T3")
+for k in (23,23,12,13,22,22,23):
+    bx.cdu_key(k)
+assert abs(state.sp[1].alt-1200*0.3048)<1e-6 and state.sp[1].lon == -106.5
+mp("T3")
+bx.cdu_key(23)
+bx.cdu_key(23)
+bx.cdu_key(23)
+assert state.sp[1].lat == 34.5 and state.sp[1].lon == -106.5
+print("EDIT routing, retained coordinates, draft isolation, cancel and altitude save passed")
+
+mp("T6")
+assert bx.MP.record == -1 and state.sp[2] is None
+for cmd, v in [(12040,35*60000),(12041,-105*60000),(12042,1200)]:
+    bx.cdu_cmd(cmd,v)
+mp("T6")
+assert bx.MP.record == 2 and state.sel == 1
+assert (state.sp[2].lat,state.sp[2].lon,state.sp[2].alt)==(35,-105,1200)
+assert state.sp[1].lat == 34.5
+bx.mp_update(publish,0.01)
+assert screen["F117_REC_RESULT"] == 2
+bx.mp_update(publish,3)
+assert screen["F117_REC_RESULT"] == -2
+bx.cdu_publish(publish,4)
+mp("T6")
+assert bx.MP.record == -1 and state.sp[3] is None
+bx.cdu_cmd(12042,1200)
+for i in range(3,21):
+    mp("T6")
+    assert bx.MP.record == i
+mp("T6")
+assert bx.MP.record == 0 and state.sel == 1 and state.sp[1].lat == 34.5
+print("RCRD empty slot, coordinates, altitude, feedback, stale feed and full list passed")
+
+mp("B6")
+bx.mp_update(publish,3661.5)
+assert [screen["F117_TM_"+k] for k in ("STATE","H","M","S")] == [1,1,1,1]
+mp("B6")
+bx.mp_update(publish,10)
+assert screen["F117_TM_STATE"] == 2 and screen["F117_TM_S"] == 1
+mp("B6")
+bx.mp_update(publish,0.02)
+assert all(screen["F117_TM_"+k] == 0 for k in ("STATE","H","M","S"))
+bx.main_on = False
+mp("B6")
+assert not bx.MP.running
+print("TM/SRCH running, hour rollover, stop, reset and power gate passed")
+
+for side in ("L", "R"):
+    mfd = LuaRuntime()
+    mfd.globals().MFD_SIDE = side
+    mfd.execute("""
+        LockOn_Options={script_path="Cockpit/Scripts/",common_script_path=""}
+        local real_dofile = dofile
+        function dofile(f)
+            if f=="elements_defs.lua" then return end
+            if f:match("indicator/page.lua$") then return end
+            return real_dofile(f)
+        end
+        function SetScale() end
+        function GetScale() return 1 end
+        function MakeMaterial() return "mat" end
+        function MakeFont() return "font" end
+        function CreateElement(kind) return {class=kind} end
+        nodes={}
+        function Add(e) nodes[e.name]=e end
+    """)
+    mfd.execute(Path(g,"STORES/indicator/page.lua").read_bytes())
+    keys = {e.element_params[1] for e in mfd.globals().nodes.values() if e.element_params}
+    assert {"F117_SP_EDIT","F117_REC_RESULT","F117_TM_H","F117_TM_M","F117_TM_S","F117_TM_STATE"} <= keys
+print("Both MFD indicator trees include EDIT, record feedback and stopwatch")

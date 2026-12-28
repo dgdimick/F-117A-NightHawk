@@ -426,11 +426,11 @@ elements["PNT_FUEL_PROBE"].stop_action       = nil
 do
 	local MP_HINTS = {
 		[0] = "SPD - Autopilot Speed Hold On/Off", "TOT - Autopilot POD TRACK On/Off",
-		"SNAV - Autopilot Attitude Hold On/Off", "EDIT (no function)",
+		"SNAV - Autopilot Attitude Hold On/Off", "EDIT - Open STEER and edit selected steerpoint (CLR cancels)",
 		"TRK SEL - Next Waypoint, Airfield Or Target", "MAP DP - Autopilot Fly To Selected Waypoint (Altitude Hold) On/Off",
-		"RCRD (no function)",
+		"RCRD - Save current position in the first free steerpoint",
 		"ALT - Autopilot Altitude Hold On/Off", "ILS (ILS Autopilot on/off)", "VNAV - Autopilot Radar Altitude Hold On/Off",
-		"HNAV - Navigation Modes", "ATK - Air-To-Ground Mode", "STR (Steerpoint Autopilot on/off)", "TM / SRCH (no function)",
+		"HNAV - Navigation Modes", "ATK - Air-To-Ground Mode", "STR (Steerpoint Autopilot on/off)", "TM / SRCH - FLIGHT stopwatch: start / stop / reset",
 	}
 	for i = 0, 13 do
 		local name = (i < 7) and ("PNT_MP_T" .. i) or ("PNT_MP_B" .. (i - 7))

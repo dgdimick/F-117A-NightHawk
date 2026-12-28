@@ -22,8 +22,8 @@ The active `Cockpit/Scripts/mainpanel_init.lua` registered 293 distinct animatio
 | 4 | Joystick commands | The joystick profile shares the FLIGHT reset and Bingo actions with the cockpit. | Bind all three under Instruments. Check reset from another page and confirm one 500 lb change per press on either FUEL page. |
 | 5 | CDU BIT INH | Key 8 lights 22 digits including decimal points for three seconds. | With a partial altitude entry, check all four windows, wait for the entry to return and type the next digit. Repeat with early cancellation. |
 
-## Proposed work
+## Mode panel
 
-EDIT, RCRD and TM/SRCH currently animate without assigned commands. Define their intended functions before mapping them. The left and right fuel counters divide total fuel equally. Independent tank readings require a source of per-side fuel data.
+EDIT uses a temporary CDU entry and opens STEER. The current position button uses the existing MAP mark allocator. The stopwatch runs in the cockpit device so selecting another MFD page leaves it running. See [the controls guide](README.md) for the in-game checks.
 
-These items are proposed work. Keep the installed flight model and avionics settings during cockpit comparisons.
+The left and right fuel counters divide total fuel equally. Independent tank readings require a source of per-side fuel data.
