@@ -43,6 +43,10 @@ local VSD_SCREEN = {"RADAR-PLASHKA-CENTER", "RADAR-PLASHKA-DOWN", "RADAR-PLASHKA
 indicators[#indicators + 1]	= {"ccIndicator", LockOn_Options.script_path.."MFD/indicator/init_l.lua", nil, {VSD_SCREEN}}
 indicators[#indicators + 1]	= {"ccIndicator", LockOn_Options.script_path.."MFD/indicator/init_r.lua", nil, {TEWS_SCREEN}}
 
+-- Center TV, same DOWN/RIGHT convention as the side displays. Leave the native video in place.
+local TV_SCREEN = {"MFD-PLASHKA-CENTER", "MFD-PLASHKA-DOWN", "MFD-PLASHKA-RIGHT"}
+indicators[#indicators + 1] = {"ccIndicator", LockOn_Options.script_path.."TV/indicator/init.lua", nil, {TV_SCREEN}}
+
 -- custom green HUD (HUD/indicator/page.lua) on its own connectors F117-HUD-* at the HUD glass
 -- (2026-11-20). The jet's own HUD still draws on ILS-PLASHKA-*, which the cockpit model now
 -- keeps out of sight behind the seat (Tools/cockpit_build/fix_hud_connectors.py).

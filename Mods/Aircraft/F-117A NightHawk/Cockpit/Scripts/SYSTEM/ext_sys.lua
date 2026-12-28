@@ -2009,6 +2009,12 @@ function update()
 			set(nm .. "R", (batt and red) and 1 or 0)
 			set(nm .. "Y", (batt and yellow) and 1 or 0)
 			set(nm .. "G", (batt and green) and 1 or 0)
+			-- Share the knob's warm-up state. Blank the overlay before the native video starts.
+			if pod == "FLIR" then
+				local standby = batt and BX.main_on and I.pos == 1
+				set("F117_TV_WARM_SEC", standby and not green and math.ceil(W.WARM_S - I.warm) or 0)
+				set("F117_TV_READY", standby and green and 1 or 0)
+			end
 		end
 	end
 	-- DUMP/NORM ripple switch: out to one side briefly, then back to the centre
