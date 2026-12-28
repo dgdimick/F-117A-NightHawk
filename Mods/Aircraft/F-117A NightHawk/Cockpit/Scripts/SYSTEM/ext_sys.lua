@@ -659,17 +659,22 @@ function BX.cdu_poll_adv()
 		BX.STR_ADV_SEEN = v
 	end
 end
--- Local mode panel. RCRD uses the existing ownship feed; the stopwatch uses simulation time.
-function BX.mp_press(i)
+-- Keep simulation conveniences off the physical DEP, CDU and TV switch.
+BX.SIM_MARK, BX.SIM_TIMER, BX.SIM_TEST = 12026, 12027, 12028
+for c = BX.SIM_MARK, BX.SIM_TEST do dev:listen_command(c) end
+function BX.sim_shortcut(command, value)
+	if not BX.main_on or (value or 1) == 0 then return end
 	local mp = BX.MP
-	if i == 3 then
-		BX.cdu_edit()
-	elseif i == 6 then
+	if command == BX.SIM_MARK then
 		mp.record, mp.flash = BX.store_position(true), 3
-	elseif i == 13 then
+	elseif command == BX.SIM_TIMER then
 		if mp.running then mp.running = false
 		elseif mp.elapsed then mp.elapsed = nil
 		else mp.running, mp.elapsed = true, 0 end
+	elseif command == BX.SIM_TEST then
+		local X = BX.CDUD
+		if X.test_t then X.test_t = nil else X.test_t = 3 end
+		X.t = 0
 	end
 end
 
@@ -734,12 +739,7 @@ end
 function BX.cdu_err() BX.CDU.err_t = 1.5; BX.CDU.dirty = true end
 function BX.cdu_key(k)
 	local C, X = BX.CDU, BX.CDUD
-	-- BIT INH is a display overlay. Leave the selected page and any pending entry intact.
-	if k == 8 then
-		if X.test_t then X.test_t = nil else X.test_t = 3 end
-		X.t = 0
-		return
-	end
+	if k == 8 then return end  -- no BIT inhibit model; do not trigger a display test
 	-- Show normal data before acting on another key or a NAV knob turn.
 	if X.test_t then X.test_t, X.t = nil, 0 end
 	C.dirty = true
@@ -1442,6 +1442,10 @@ function BX.set_mode(command)
 end
 
 function SetCommand(command, value)
+	if command >= BX.SIM_MARK and command <= BX.SIM_TEST then
+		BX.sim_shortcut(command, value)
+		return
+	end
 	if command == BX.TV_OVERLAY_CMD then
 		if (value or 1) ~= 0 then BX.tv_clean = not BX.tv_clean end
 		return
@@ -1714,7 +1718,7 @@ function SetCommand(command, value)
 		if (value or 1) ~= 0 then
 			local i = command - BX.MP.CMD0
 			BX.MP.pressed[i] = BUTTON_PRESS_TIME   -- push the button in (see update)
-			if BX.main_on then BX.mp_press(i) end
+			if BX.main_on and i == 3 then BX.cdu_edit() end
 			local c = BX.MP.cmd[i]
 			if c then
 				pcall(dispatch_action, nil, c)
@@ -2421,8 +2425,7 @@ function update()
 			mp.pressed[i] = (t > 0) and (t - update_time_step) or nil
 			local lit = (mp.lamp_mode[i] ~= nil and mp.lamp_mode[i] == mp.mode) or (i == mp.ALT and alt_on)
 				or (mp.ap_lamp[i] ~= nil and mp.ap_lamp[i] == apm) or (i == mp.SPD and spd_on)
-			lit = lit or (i == 3 and BX.CDU.edit) or (i == 6 and mp.record and mp.record > 0)
-				or (i == 13 and mp.running)
+			lit = lit or (i == 3 and BX.CDU.edit)
 			set(mp.lamp[i], (lit and BX.main_on) and 1 or 0)
 		end
 	end

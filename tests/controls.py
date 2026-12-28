@@ -228,9 +228,25 @@ def display(dt=0.02):
     return {k:v for k,v in screen.items() if k != "F117_CDUD_GHOST"}
 
 
+sim_start = source.index("BX.SIM_MARK,")
+cdu.execute(source[sim_start:source.index("function BX.mp_update",sim_start)])
+handler_start = source.index("function SetCommand(command, value)")
+branch_start = source.index("if command >= BX.SIM_MARK",handler_start)
+cdu.execute("function sim_press(command, value)\n" +
+            source[branch_start:source.index("\n\tend",branch_start)+5] + "\nend")
+bx.main_on = True
+bx.MP = cdu.table()
+assert all(any(b.down == cmd for b in buttons.values())
+           for cmd in (12026,12027,12028))
+
+
+def shortcut(command):
+    cdu.globals().sim_press(command,1)
+    cdu.globals().sim_press(command,0)
+
+
 def click_test():
-    mouse.SetCommand(key, 1)
-    mouse.SetCommand(key, 0)
+    shortcut(12028)
 
 
 mouse.dispatch_action = lambda dev, cmd, *args: bx.cdu_cmd(cmd, 1)
@@ -240,6 +256,9 @@ bx.cdu_cmd(12012, 1)
 bx.cdu_cmd(12013, 1)
 original = display(0.2)
 assert len(original) == 176 and 0 < sum(original.values()) < 176
+mouse.SetCommand(key, 1)
+mouse.SetCommand(key, 0)
+assert display() == original and bx.CDUD.test_t is None
 click_test()
 assert sum(display().values()) == 176
 assert sum(display(2.9).values()) == 176
@@ -269,6 +288,13 @@ bx.cdu_cmd(12025, 1)
 assert state.knob == 2 and sum(display().values()) == 0
 print("CDU display test: all 176 segments, timeout, cancel, entry, knob and power passed")
 
+# The unassigned selector position must not invoke a simulator shortcut.
+state.knob = 8
+bx.cdu_key(25)
+assert state.knob == 9 and sum(display(0.2).values()) == 0
+assert state.ent.buf == "123" and state.sel == 1 and state.sp[1].alt == 1500
+print("AUX 2 remains blank, BIT key leaves pending data intact")
+
 # Exercise the actual mode panel mappings, click forwarding and CDU device together.
 mp_start = source.index("BX.MP = {")
 cdu.execute(source[mp_start:source.index("\nend",mp_start)+4])
@@ -289,6 +315,9 @@ def mp(point):
 state.ent = None
 state.knob = 6
 publish = screen.__setitem__
+mp("T6")
+mp("B6")
+assert bx.MP.record is None and bx.MP.elapsed is None
 mp("T3")
 assert get("F117_OPEN_STEER") == 1 and state.ent.field == 1
 stores.update()
@@ -315,11 +344,11 @@ bx.cdu_key(23)
 assert state.sp[1].lat == 34.5 and state.sp[1].lon == -106.5
 print("EDIT routing, retained coordinates, draft isolation, cancel and altitude save passed")
 
-mp("T6")
+shortcut(12026)
 assert bx.MP.record == -1 and state.sp[2] is None
 for cmd, v in [(12040,35*60000),(12041,-105*60000),(12042,1200)]:
     bx.cdu_cmd(cmd,v)
-mp("T6")
+shortcut(12026)
 assert bx.MP.record == 2 and state.sel == 1
 assert (state.sp[2].lat,state.sp[2].lon,state.sp[2].alt)==(35,-105,1200)
 assert state.sp[1].lat == 34.5
@@ -328,29 +357,29 @@ assert screen["F117_REC_RESULT"] == 2
 bx.mp_update(publish,3)
 assert screen["F117_REC_RESULT"] == -2
 bx.cdu_publish(publish,4)
-mp("T6")
+shortcut(12026)
 assert bx.MP.record == -1 and state.sp[3] is None
 bx.cdu_cmd(12042,1200)
 for i in range(3,21):
-    mp("T6")
+    shortcut(12026)
     assert bx.MP.record == i
-mp("T6")
+shortcut(12026)
 assert bx.MP.record == 0 and state.sel == 1 and state.sp[1].lat == 34.5
-print("RCRD empty slot, coordinates, altitude, feedback, stale feed and full list passed")
+print("Simulator mark empty slot, coordinates, altitude, feedback, stale feed and full list passed")
 
-mp("B6")
+shortcut(12027)
 bx.mp_update(publish,3661.5)
 assert [screen["F117_TM_"+k] for k in ("STATE","H","M","S")] == [1,1,1,1]
-mp("B6")
+shortcut(12027)
 bx.mp_update(publish,10)
 assert screen["F117_TM_STATE"] == 2 and screen["F117_TM_S"] == 1
-mp("B6")
+shortcut(12027)
 bx.mp_update(publish,0.02)
 assert all(screen["F117_TM_"+k] == 0 for k in ("STATE","H","M","S"))
 bx.main_on = False
-mp("B6")
+shortcut(12027)
 assert not bx.MP.running
-print("TM/SRCH running, hour rollover, stop, reset and power gate passed")
+print("Simulator clock running, hour rollover, stop, reset and power gate passed")
 
 for side in ("L", "R"):
     mfd = LuaRuntime()
@@ -378,17 +407,19 @@ print("Both MFD indicator trees include EDIT, record feedback and stopwatch")
 
 # Right and left clicks must remain independent, with no duplicate press on release.
 center = panel.elements["PNT_POD_CENTER"].action
-assert (center[1], center[2]) == (11416, 11409)
+assert center[1] == 11416 and center[2] is None
 routed = []
 mouse.dispatch_action = lambda dev, cmd, *args: routed.append(cmd)
-for action in (center[2], center[1]):
+for action in (center[1],):
     mouse.SetCommand(action, 1)
     mouse.SetCommand(action, 0)
-assert routed == [11409, 11416]
+assert routed == [11416]
 assert any(b.down == 11409 for b in buttons.values())
 keyboard = profile.execute(Path("Input/F-117A/keyboard/default.lua").read_bytes()).keyCommands
 bindings_tv = [b for b in keyboard.values() if b.down == 11409]
+assert all(any(b.down == cmd for b in keyboard.values()) for cmd in (12026,12027,12028))
+assert all(any(b.down == cmd for b in keyboard.values()) for cmd in (12026, 12027, 12028))
 assert len(bindings_tv) == 1
 combo = bindings_tv[0].combos[1]
 assert combo.key == "T" and set(combo.reformers.values()) == {"RCtrl","RShift"}
-print("Center TV left/right click routes, button release, keyboard shortcut and joystick command passed")
+print("Center TV recenter-only switch, button release, keyboard shortcut and joystick command passed")

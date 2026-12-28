@@ -55,9 +55,10 @@ pod = env.BX.IRADS.FLIR
 # Use the aircraft's native knob logic and its Night TV input handler.
 i = source.index("function BX.irads_on(")
 lua.execute(source[i:source.index("function BX.irads_flush()",i)])
-i = source.index("function SetCommand(command, value)")
-j = source.index("\n\tend",source.index("if command == BX.IRADS.TV_NIGHT",i))
-lua.execute(source[i:j+5] + "\nend")
+# Load both TV branches independently of the simulator-only shortcut handler.
+i = source.index("if command == BX.TV_OVERLAY_CMD then")
+j = source.index("\n\tend", source.index("if command == BX.IRADS.TV_NIGHT", i))
+lua.execute("function SetCommand(command, value)\n" + source[i:j+5] + "\nend")
 assert env.dev[393] and env.BX.IRADS.TV_NIGHT == 393
 env.BX.ag_mode = True
 

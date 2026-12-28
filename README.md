@@ -8,7 +8,7 @@ These cockpit changes keep the original aircraft type. Install them on the pilot
 
 ### Toggle the center TV overlay
 
-Start with the overlay visible. **Right-click the TV return-to-center switch directly above the center screen** to hide all custom TV text and lights. Right-click again to restore them. Left-click still recenters the camera. The switch is a control shortcut for this mod.
+The switch above the center screen only recenters the camera. Toggle the overlay separately using the keyboard or joystick. The overlay starts visible in a new cockpit.
 
 - Keyboard shortcut: **Right Ctrl + Right Shift + T**.
 - Joystick: in the F-117A controls, find **Center TV - Toggle Overlay / Clean View** under **Sensors** and assign a spare button.
@@ -37,16 +37,16 @@ For an in-game check, confirm the labels are readable with video active, alterna
 ### Mode panel below the HUD
 
 - **EDIT** opens STEER on the left MFD, or uses STEER if already on the right. Select a point with the CDU arrows before pressing EDIT. Press ENTR to accept latitude, longitude, then altitude in feet. A blank ENTR keeps the old field. To change just altitude, press ENTR twice, key in feet and press ENTR once more. CLR cancels the draft. Only the final ENTR commits changes. A selection advance drops the draft. Finish an existing keypad entry before starting a new edit.
-- **RCRD** saves the aircraft position and altitude in the first available steerpoint slot without moving the selection. Both side displays show the slot for three seconds. FULL means no free slot. NO POS means no current own-aircraft coordinates from the mod's existing client export bridge. This works with servers that allow the existing position feed. Marks last for this cockpit session.
-- **TM / SRCH** cycles through start, stop and reset. Open FLIGHT on either side to see hours, minutes and seconds at upper right. The timer runs in simulation time across page changes. Its panel lamp lights while running. FLIGHT RST remains the peak reset.
 
-For in-game testing, record a point, open the saved slot, try an altitude change and cancel it with CLR. Check the original altitude before repeating with ENTR. Check the timer while changing pages. All three buttons use existing cockpit click points. No server scripts, mission changes or new export hooks are required.
+### Simulator shortcuts
 
-### CDU display test
+Under **Simulator shortcuts** in the aircraft keyboard and joystick profiles, bind any of these optional actions. They have no default key combinations. The aircraft needs main power.
 
-With cockpit power on and the CDU NAV selector out of OFF, press **BIT INH** between DOWN and VIS UPDT. All four CDU windows light every digit segment and decimal point for three seconds. Press BIT INH again to cancel. A different key or a NAV selector turn ends the test and carries out the selected action. Loss of power or switching to OFF also ends the test.
+- **Sim - Store Present Position in Free Slot** saves the aircraft position and altitude to the first free slot while preserving the selected point. The existing export feed supplies your current position. The RCRD button belongs to the video recorder, which this cockpit does not simulate.
+- **Sim - FLIGHT Stopwatch Start / Stop / Reset** cycles the stopwatch shown on the FLIGHT page. TM/SRCH is reserved for terrain monitor and search, currently unavailable.
+- **Sim - CDU Display Test** illuminates all four digit windows for three seconds with CDU power on. Press again to cancel. The physical BIT INH key is inactive. Its exact behavior still needs verification.
 
-For a quick check in AUTO or MAN, start typing an altitude, run the test and check the same digits reappear. The test leaves the selected steerpoint, saved coordinates and entry buffer intact. It uses local cockpit parameters only.
+AUX 2 is the last CDU selector position. Its display remains blank as before. These label corrections cover only the controls listed above. Historical functionality is still incomplete elsewhere.
 
 ### OXY LOW
 

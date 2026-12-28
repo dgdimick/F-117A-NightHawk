@@ -428,9 +428,9 @@ do
 		[0] = "SPD - Autopilot Speed Hold On/Off", "TOT - Autopilot POD TRACK On/Off",
 		"SNAV - Autopilot Attitude Hold On/Off", "EDIT - Open STEER and edit selected steerpoint (CLR cancels)",
 		"TRK SEL - Next Waypoint, Airfield Or Target", "MAP DP - Autopilot Fly To Selected Waypoint (Altitude Hold) On/Off",
-		"RCRD - Save current position in the first free steerpoint",
+		"RCRD - Video recorder (not simulated)",
 		"ALT - Autopilot Altitude Hold On/Off", "ILS (ILS Autopilot on/off)", "VNAV - Autopilot Radar Altitude Hold On/Off",
-		"HNAV - Navigation Modes", "ATK - Air-To-Ground Mode", "STR (Steerpoint Autopilot on/off)", "TM / SRCH - FLIGHT stopwatch: start / stop / reset",
+		"HNAV - Navigation Modes", "ATK - Air-To-Ground Mode", "STR (Steerpoint Autopilot on/off)", "TM / SRCH - Terrain monitor / search (not simulated)",
 	}
 	for i = 0, 13 do
 		local name = (i < 7) and ("PNT_MP_T" .. i) or ("PNT_MP_B" .. (i - 7))
@@ -482,8 +482,7 @@ elements["PNT_EW_ICS"]              = uhf_knob("DLIR - Fantasmagoria Pod (Anti-R
 -- Designator To Center, as RCtrl+I); spring-loaded (SYSTEM/ext_sys.lua BX.POD_C)
 -- PARK BRAKE (below LDG LT): ON holds the wheel brakes; starts ON on the ground (SYSTEM/ext_sys.lua BX.PARK)
 f117_click("PNT_PARK_BRAKE", "PARK BRAKE - On / Off", 11417)
--- Use the existing two-button helper. Only the left click moves the spring-loaded switch.
-elements["PNT_POD_CENTER"] = uhf_knob("Center TV - Left: return camera to center / Right: toggle overlay", 11416, 11409)
+f117_click("PNT_POD_CENTER", "TV - Return camera to center", 11416)
 -- DCU-20/A37 knob: no function (user, 2026-11-30; was ripple amount). Its click spot PNT_FUEL_DUMP stays in the
 -- model but is not bound (nil also drops the earlier "Fuel Dump" definition). Ripple: STORES QTY or LCtrl+Space.
 elements["PNT_FUEL_DUMP"] = nil
@@ -557,7 +556,7 @@ elements["PNT_ILS_VOL"]   = uhf_knob("ILS VOL", 11968, 11969)
 -- 12-23 number pad); the NAV / ALIGN knob is 12024 (back) / 12025 (next)
 do
 	local names = {[0]="DATA HOLD (toggle DMM / DMS)", "UP - previous steerpoint (up the list)", "TK CHNG", "SNSR UPDT - TV pod to the selected steerpoint (again = cancel)", nil, "OFS AIM 1",
-		"MODE MARK - store present position", "DOWN - next steerpoint (down the list)", "BIT INH - Display test (3 seconds, press again to cancel)", "VIS UPDT", "ELEV MEA", "OFS AIM 2",
+		"MODE MARK - store present position", "DOWN - next steerpoint (down the list)", "BIT INH - No simulated function", "VIS UPDT", "ELEV MEA", "OFS AIM 2",
 		"1", "2 (N)", "3 (ALT)", "4 (W)", "5", "6 (E / LAT LONG)", "7", "8 (S)", "9", "CLR", "0", "ENTR"}
 	for k = 0, 23 do
 		if names[k] then
@@ -566,7 +565,7 @@ do
 			elements[n].stop_action = nil
 		end
 	end
-	elements["PNT_CDU_KNOB"] = uhf_knob("CDU NAV knob - OFF / STBY / GND / STD HDG / AIR / AUTO / MAN / DR / AUX 1 / AUX 2 (left click anticlockwise, right click clockwise)", 12024, 12025)
+	elements["PNT_CDU_KNOB"] = uhf_knob("CDU NAV knob - OFF / STBY / GND / STD HDG / AIR / AUTO / MAN / DR / AUX 1 / AUX 2 (unassigned) (left click anticlockwise, right click clockwise)", 12024, 12025)
 end
 -- F-117A: engines are started and stopped with the ENG MASTER switches only, so the
 -- throttle's engine cutoff click spots are switched off
