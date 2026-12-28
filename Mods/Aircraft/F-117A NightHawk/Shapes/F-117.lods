@@ -1,0 +1,19 @@
+model = {
+	lods = {
+		{"F-117.edm",20000.000000},
+	};
+	-- Collision model = stock DCS f-117-collision.edm (hit zones MAIN / COCKPIT /
+	-- ENGINE / ENGINE001, which the stock F-117A damage definition uses - the mod's
+	-- own F-117_COLLISION.edm made the jet unhittable) PLUS the mod's WHEEL_F /
+	-- WHEEL_L / WHEEL_R segments, which the F-15C flight model's landing gear needs
+	-- (FM/config.lua collision_shell_name). Without them the wheels sink into the
+	-- ground. Wheel segments are fixed at the gear-down position.
+	-- 2026-11-23: wheel segments renamed WHEEL_F/L/R -> FUSELAGE_RIGHT_SIDE / ENGINE_L_IN /
+	-- ENGINE_L_VNUTR (cells 10/11 of the stock table) to stop "Corrupt damage model";
+	-- FM/config.lua collision_shell_name matches. Old shell: Backup/f-117a-collision-wheels.edm.before_dmg_fix
+	-- 2026-11-23: zones reshaped (Backup/tools/reshape_zones.py): outer skin over the engine bay
+	-- (x -10..3 m, |z|<2.6) -> ENGINE / ENGINE001 (cell 11, 3 hits); rest of the skin split into
+	-- 3 MAIN pieces (nose, left wing, right wing). Old shell: Backup/f-117a-collision-wheels.edm.before_zone_reshape
+	-- Previous versions: Backup/F-117.lods.original, Backup/F-117.lods.before_wheel_fix
+	collision_shell = "f-117a-collision-wheels.edm";
+}

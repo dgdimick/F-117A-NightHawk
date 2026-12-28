@@ -1,0 +1,20 @@
+﻿LICENCE
+=======
+
+F-117A NightHawk mod © 2026 Chazz Barramundi
+
+Except for the third-party material listed below, this mod is licensed under
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+You may copy, share, edit and fork this mod, provided that:
+
+- You credit "Chazz Barramundi", link to the licence and state what you changed.
+- You do not sell it or use it commercially.
+- You release your edited versions under the same licence.
+
+This mod is free. If you paid for it, you should not have.
+
+DCS World and its assets are the property of Eagle Dynamics. This is an
+unofficial mod, not affiliated with or endorsed by Eagle Dynamics or
+Lockheed Martin.
