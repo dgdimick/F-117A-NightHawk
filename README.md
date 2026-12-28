@@ -2,6 +2,26 @@
 
 Private workspace for reviewing the Burning Skies DCS cockpit. The starting point is Chazz Barramundi's F-117A NightHawk v1.1.0 with the external model by JINXX.
 
+## Aircraft Lua changes and radar cross section
+
+The [Burning Skies test files](reference/F-117A-BS/) define a separate aircraft. The [pilot installation](Mods/Aircraft/F-117A%20NightHawk/) keeps the original `F-117A` type for existing missions. The test files are archived outside the installation tree.
+
+| Setting | Pilot installation | Burning Skies test |
+| --- | --- | --- |
+| Aircraft type in entry.lua | `F-117A` | `F-117A-BS` |
+| Aircraft display name in F-117A.lua | F-117A | F-117A (Burning Skies) |
+| Radar cross section (RCS) in F-117A.lua | `1` with `0.003` commented out | `0.003` |
+| IR emission coefficients (normal / afterburner) | `0.15 / 0` | `0.15 / 0` |
+| Model visibility gain | `3` | `3` |
+| Flight model and avionics | F-15C / Su-25T | F-15C / Su-25T |
+
+**Which RCS is in effect?** The [original definition](Mods/Aircraft/F-117A%20NightHawk/F-117A.lua#L3) records that DCS rejected the attempt to replace its built-in F-117A. The value `1` describes the Lua file. The effective multiplayer RCS has not been measured. The `0.003` setting belongs to the separate test type. It is a simulation setting, not a measurement of the real aircraft.
+
+- [Test entry.lua](reference/F-117A-BS/entry.lua) changes the unit type used by the logbook, view settings, flyable registration and clickable options. It retains the original plugin ID, input profiles and flight model configuration.
+- [Test F-117A.lua](reference/F-117A-BS/F-117A.lua) uses that type for registration, changes the displayed aircraft name and activates the lower RCS value.
+
+The two test files alone are incomplete as an installation. The new type expects `Cockpit/Shape/Cockpit_F-117A-BS.EDM`. Multiplayer use would require the server and mission to support that type. For the existing server, use the regular pilot installation above.
+
 ## Client cockpit update
 
 These cockpit changes keep the original aircraft type. Install them on the pilot's PC. Restart the DCS client once after copying the files.
