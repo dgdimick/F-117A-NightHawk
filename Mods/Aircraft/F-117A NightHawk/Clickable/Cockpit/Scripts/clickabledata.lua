@@ -556,7 +556,7 @@ elements["PNT_ILS_VOL"]   = uhf_knob("ILS VOL", 11968, 11969)
 -- 12-23 number pad); the NAV / ALIGN knob is 12024 (back) / 12025 (next)
 do
 	local names = {[0]="DATA HOLD (toggle DMM / DMS)", "UP - previous steerpoint (up the list)", "TK CHNG", "SNSR UPDT - TV pod to the selected steerpoint (again = cancel)", nil, "OFS AIM 1",
-		"MODE MARK - store present position", "DOWN - next steerpoint (down the list)", "BIT INLK", "VIS UPDT", "ELEV MEA", "OFS AIM 2",
+		"MODE MARK - store present position", "DOWN - next steerpoint (down the list)", "BIT INH - Display test (3 seconds, press again to cancel)", "VIS UPDT", "ELEV MEA", "OFS AIM 2",
 		"1", "2 (N)", "3 (ALT)", "4 (W)", "5", "6 (E / LAT LONG)", "7", "8 (S)", "9", "CLR", "0", "ENTR"}
 	for k = 0, 23 do
 		if names[k] then

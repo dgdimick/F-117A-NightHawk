@@ -205,3 +205,66 @@ for level, power, test, expected in (
     system.panel_step(power, test)
     assert get("F117_CAUT_CELL_17") == expected
 print("OXY LOW threshold, lamp test, power and recovery passed")
+
+# Use the real CDU keypad, digit encoder and display cache in a separate Lua device.
+cdu = LuaRuntime()
+cdu.execute("""
+    BX = {}
+    dev = {listen_command = function() end}
+    function get_param_handle() return {get=function() return 0 end} end
+""")
+cdu.execute(source[source.index("BX.CDU = {"):source.index("BX.LT_TEST ")])
+bx = cdu.globals().BX
+state = bx.CDU
+screen = {}
+info = cdu.table(dt=0.02, batt=True, hdg=87, tas=370, alt=5120)
+key = panel.elements["PNT_CDU_K8"].action[1]
+assert key == 12008
+
+
+def display(dt=0.02):
+    info.dt = dt
+    bx.cdud_publish(screen.__setitem__, info)
+    return {k:v for k,v in screen.items() if k != "F117_CDUD_GHOST"}
+
+
+def click_test():
+    mouse.SetCommand(key, 1)
+    mouse.SetCommand(key, 0)
+
+
+mouse.dispatch_action = lambda dev, cmd, *args: bx.cdu_cmd(cmd, 1)
+state.sp[1] = cdu.table(lat=34.5, lon=-106.5, alt=1500)
+bx.cdu_cmd(12014, 1)  # start an altitude entry
+bx.cdu_cmd(12012, 1)
+bx.cdu_cmd(12013, 1)
+original = display(0.2)
+assert len(original) == 176 and 0 < sum(original.values()) < 176
+click_test()
+assert sum(display().values()) == 176
+assert sum(display(2.9).values()) == 176
+assert display(0.1) == original
+assert state.ent.buf == "12" and state.sp[1].alt == 1500 and state.sel == 1
+click_test()
+assert sum(display().values()) == 176
+click_test()
+assert display() == original
+click_test()
+bx.cdu_cmd(12014, 1)
+assert state.ent.buf == "123" and sum(display().values()) < 176
+state.alt_show = 2
+click_test()
+assert sum(display().values()) == 176 and state.alt_show == 2
+info.batt = False
+assert sum(display().values()) == 0
+info.batt = True
+assert display(0.2) != original and bx.CDUD.test_t is None
+state.knob = 0
+click_test()
+assert sum(display().values()) == 0 and bx.CDUD.test_t is None
+state.knob = 1
+click_test()
+assert sum(display().values()) == 176
+bx.cdu_cmd(12025, 1)
+assert state.knob == 2 and sum(display().values()) == 0
+print("CDU display test: all 176 segments, timeout, cancel, entry, knob and power passed")

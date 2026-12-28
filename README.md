@@ -6,6 +6,12 @@ Private workspace for reviewing the Burning Skies DCS cockpit. The starting poin
 
 These cockpit changes keep the original aircraft type. Install them on the pilot's PC. Restart the DCS client once after copying the files.
 
+### CDU display test
+
+With cockpit power on and the CDU NAV selector out of OFF, press **BIT INH** between DOWN and VIS UPDT. All four CDU windows light every digit segment and decimal point for three seconds. Press BIT INH again to cancel. A different key or a NAV selector turn ends the test and carries out the selected action. Loss of power or switching to OFF also ends the test.
+
+For a quick check in AUTO or MAN, start typing an altitude, run the test and check the same digits reappear. The test leaves the selected steerpoint, saved coordinates and entry buffer intact. It uses local cockpit parameters only.
+
 ### OXY LOW
 
 The powered warning panel lights OXY LOW at or below 1.0 L on the 5 L gauge. This is a project setting (20% reserve). The lamp follows the existing simulated liquid oxygen quantity and respects lamp test and loss of power. At the mod's 0.5 L/hour rate it takes about eight hours to reach the threshold from full. Lamp test checks the light immediately.

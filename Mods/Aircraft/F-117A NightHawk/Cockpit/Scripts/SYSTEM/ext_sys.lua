@@ -681,7 +681,15 @@ function BX.cdu_buf_fields(buf, lon, fmt)
 end
 function BX.cdu_err() BX.CDU.err_t = 1.5; BX.CDU.dirty = true end
 function BX.cdu_key(k)
-	local C = BX.CDU
+	local C, X = BX.CDU, BX.CDUD
+	-- BIT INH is a display overlay. Leave the selected page and any pending entry intact.
+	if k == 8 then
+		if X.test_t then X.test_t = nil else X.test_t = 3 end
+		X.t = 0
+		return
+	end
+	-- Show normal data before acting on another key or a NAV knob turn.
+	if X.test_t then X.test_t, X.t = nil, 0 end
 	C.dirty = true
 	C.alt_show = nil
 	if k == 24 then C.knob = math.max(0, C.knob - 1) return end            -- knob: 0 OFF 1 STBY 2 GND 3 STD HDG 4 AIR 5 AUTO 6 MAN 7 DR 8 AUX 1 9 AUX 2
@@ -915,7 +923,12 @@ function BX.cdud_latlon(hem, D, M, S, lon, fmt)
 end
 function BX.cdud_publish(set, info)
 	local C, X = BX.CDU, BX.CDUD
-	if C.alt_show then
+	if X.test_t then
+		X.test_t = X.test_t - info.dt
+		if not info.batt or C.knob == 0 or X.test_t <= 0 then
+			X.test_t, X.t = nil, 0
+		end
+	elseif C.alt_show then
 		C.alt_show = C.alt_show - info.dt
 		if C.alt_show <= 0 then C.alt_show = nil end
 	end
@@ -990,6 +1003,7 @@ function BX.cdud_publish(set, info)
 		for i = 1, n do
 			local cell = live and cells[i - (n - #cells)] or nil           -- short rows are right-aligned in the window
 			local m = cell and ((X.GLYPH[cell.sym] or 0) + (cell.dp and 128 or 0)) or 0
+			if X.test_t then m = 255 end  -- all seven segments and the decimal point, even in blank cells
 			local key = w .. i
 			if X.mask[key] ~= m then
 				X.mask[key] = m
