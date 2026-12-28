@@ -22,7 +22,6 @@ local   selecter_timer      =   0
 local   selecter_rcl        =   0     
 local   radar_pos_az        =   0   
 local   planeradar_timer    =   0
-local   bingo_timer         =   0
 local   null_timer          =   0
 local   mod_version         =   "F-117A"
 
@@ -136,6 +135,11 @@ dev:listen_command(LMFD_OSB_01)
 
 
 function SetCommand(command,value)
+    -- The mouse wheel sends a signed relative value. Forward a single step to STORES.
+    if command == device_commands.CLIC_BINGO then
+        if value > 0 then dispatch_action(nil, 11499) elseif value < 0 then dispatch_action(nil, 11498) end
+        return
+    end
     -- F-117A: CAS ATT HOLD / ALT HOLD clicks drive the mod's own autopilot
     -- (Cockpit/Scripts/AUTOPILOT/autopilot.lua listens for 10940-10950).
     -- (10951/10952 = CAS hold switches)
@@ -916,17 +920,6 @@ function SetCommand(command,value)
                 if command == device_commands.CLIC_LANDING_LIGHTS_F15 and value == 1 then
                     dispatch_action(nil,Keys.iCommandPlaneHeadLightOnOff)   
                 end  
-
-                if command ==  device_commands.CLIC_BINGO then
-                    bingo_timer = 0.25
-
-                    if  value ==-1  then 
-                        dispatch_action(0,Keys.iCommandPlaneFSQuantityIndicatorSelectorINT,-1)   
-                    elseif  value ==1  then
-                        dispatch_action(0,Keys.iCommandPlaneFSQuantityIndicatorSelectorINT,1) 
-                    end
-                end
-                
             end
             -- Master Combat Mode Controls
             -- To be reworked to implement the Navigation mod which has two sub mods, which causes problems.
@@ -1024,14 +1017,6 @@ function update()
         if planeradar_timer <= 0 then
             planeradar_timer = 0
             dispatch_action(nil,Keys.iCommandPlaneRadarStop)
-        end
-    end
-    if bingo_timer > 0 then
-        bingo_timer = bingo_timer - update_time_step
-        if bingo_timer <= 0 then
-            bingo_timer = 0
-            dispatch_action(0,Keys.iCommandPlaneFSQuantityIndicatorSelectorINT,0) 
-
         end
     end
 

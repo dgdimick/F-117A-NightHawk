@@ -301,7 +301,7 @@ elements["PNT_STICK_LOCK"]          = default_button("Target Lock",             
 elements["PNT_STICK_UNLOCK"]        = default_button("Radar - Return To Search/NDTWS",                      devices.CLICKABLE,  device_commands.CLIC_LOCK_REL      )
 elements["PNT_STICK_STATION"]       = default_button("Weapon Change",                                       devices.CLICKABLE,  device_commands.CLIC_STATION       )
 elements["PNT_STICK_SHOOT"]         = default_button("Weapon Release",                                      devices.CLICKABLE,  device_commands.CLIC_FIRE          )
-elements["PNT_FUEL_BINGO"]          = default_axis_limited("Bingo Fuel Index CW/CCW",                       devices.CLICKABLE,  device_commands.CLIC_BINGO,nil, 0, 100/15,true,true)
+
 elements["PNT_TGT_L"]               = default_button("Target Designator Left",                              devices.CLICKABLE,  device_commands.CLIC_TGT_L         )
 elements["PNT_TGT_R"]               = default_button("Target Designator Right",                             devices.CLICKABLE,  device_commands.CLIC_TGT_R         )
 elements["PNT_TGT_U"]               = default_button("STarget Designator Up",                                devices.CLICKABLE,  device_commands.CLIC_TGT_U         )
@@ -365,6 +365,7 @@ local function rotary_knob(hint, cmd_left, cmd_right, cmd_wheel)
 		cycle               = true,
 	}
 end
+elements["PNT_FUEL_BINGO"] = rotary_knob("Bingo fuel - 500 lb steps (left click / wheel down decreases, right click / wheel up increases)", 11498, 11499, device_commands.CLIC_BINGO)
 elements["PNT_HUD_BRT"]     = rotary_knob("RTCL/SYM - F-117 HUD Brightness (left click / wheel down = dimmer, right click / wheel up = brighter)", 10980, 10981, 10990)
 
 elements["PNT_HUD_BRT_BIS"] = rotary_knob("HUD SYM - OFF / NIGHT / DAY / AUTO (left click / wheel down = towards OFF, right click / wheel up = towards AUTO)", 10975, 10989, 10991)

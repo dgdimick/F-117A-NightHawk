@@ -328,6 +328,7 @@ end
 -- and counter drums (mainpanel_init.lua, args 700-779). Called once per frame from update()
 -- with values update() already has; kept in BX so update() gains no upvalues (Lua 5.1 limit).
 BX.gmax, BX.gmin, BX.lox = 1, 1, 5
+BX.g_reset = get_param_handle("F117_G_RESET")
 -- Counter drums show whole digits (a continuously rolling units drum flickered with the
 -- small jitter of the engine values). The value is smoothed a little first, so a digit
 -- does not chatter when the value sits on a boundary.
@@ -358,10 +359,15 @@ function BX.digits(prefix, value, n)                  -- prefix..1 = units drum 
 end
 function BX.f117_cockpit(rpm_l, rpm_r, ftit_l, ftit_r, ff_l, ff_r, fuel_lbs, g, alt_ft)
 	set("F117_RALT_FT", clamp(read("getRadarAltitude") * 3.28084, 0, 5000))
-	-- G meter max / min hands (no reset button in the model: they reset on the ground, stopped)
-	if g > BX.gmax then BX.gmax = g end
-	if g < BX.gmin then BX.gmin = g end
-	if read("getIndicatedAirSpeed") < 5 and math.abs(g - 1) < 0.2 then BX.gmax, BX.gmin = 1, 1 end
+	-- FLIGHT RST clears both peak hands to the current load. Keep the automatic ground reset.
+	if BX.g_reset:get() > 0 then
+		BX.gmax, BX.gmin = g, g
+		BX.g_reset:set(0)
+	elseif read("getIndicatedAirSpeed") < 5 and math.abs(g - 1) < 0.2 then
+		BX.gmax, BX.gmin = 1, 1
+	else
+		BX.gmax, BX.gmin = math.max(BX.gmax, g), math.min(BX.gmin, g)
+	end
 	set("F117_G_MAX", BX.gmax)
 	set("F117_G_MIN", BX.gmin)
 	local t = get_absolute_model_time and get_absolute_model_time() or 0

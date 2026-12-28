@@ -75,6 +75,16 @@ local MFDB = {bingo = BINGO_INIT_LB, h_bingo = param("F117_BINGO_LB"), PRESS = 0
               -- 282 / 308 commands still to come back (not counted again); sync_t = when to step
               -- the switch down to SALVO after the start
               int = 0, int_echo = 0, int_sync_t = 2.0, h_int = param("F117_RIPPLE_INT")}
+-- Shared by the cockpit knob and both FUEL pages, in pounds.
+MFDB.bingo_down, MFDB.bingo_up = 11498, 11499
+dev:listen_command(MFDB.bingo_down)
+dev:listen_command(MFDB.bingo_up)
+function MFDB.step_bingo(direction)
+	local lb = MFDB.bingo + direction * BINGO_STEP_LB
+	MFDB.bingo = math.max(BINGO_MIN_LB, math.min(BINGO_MAX_LB, lb))
+	MFDB.h_bingo:set(MFDB.bingo)
+end
+
 dev:listen_command(MFD_CMD_RIPPLE_INT)
 dev:listen_command(MFD_CMD_RIPPLE_INT_DOWN)
 local function ripple_int_send(cmd, n)
@@ -285,6 +295,10 @@ for i = 1, STORES_MAX do
 end
 
 function SetCommand(command, value)
+	if command == MFDB.bingo_down or command == MFDB.bingo_up then
+		if value ~= 0 then MFDB.step_bingo(command == MFDB.bingo_up and 1 or -1) end
+		return
+	end
 	value = value or 0
 	if command >= GR_EXP_BASE and command < GR_EXP_BASE + 10 + 3 * GR_MAX then
 		gr_data(command - GR_EXP_BASE, value)
@@ -315,12 +329,11 @@ function SetCommand(command, value)
 				NAVP.press(NAV_OSB[n])
 elseif cur == MFD_PAGE_ENG and ENG_OSB[n] then
 				ENG.press(ENG_OSB[n])
-elseif extra == "BNG+" or extra == "BNG-" then
-				local step = (extra == "BNG+") and BINGO_STEP_LB or -BINGO_STEP_LB
-				MFDB.bingo = math.max(BINGO_MIN_LB, math.min(BINGO_MAX_LB, MFDB.bingo + step))
-				MFDB.h_bingo:set(MFDB.bingo)
+			elseif extra == "BNG+" or extra == "BNG-" then
+				MFDB.step_bingo(extra == "BNG+" and 1 or -1)
 			elseif extra == "RST" and cur == 3 then
 				FLT.reset()
+				param("F117_G_RESET"):set(1)  -- consumed once by the analog peak hands
 			elseif extra == "JKR-" or extra == "JKR+" or extra == "RST" then
 				FUEL.press(extra)
 			elseif extra == "WPN" then
