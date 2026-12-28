@@ -375,3 +375,20 @@ for side in ("L", "R"):
     keys = {e.element_params[1] for e in mfd.globals().nodes.values() if e.element_params}
     assert {"F117_SP_EDIT","F117_REC_RESULT","F117_TM_H","F117_TM_M","F117_TM_S","F117_TM_STATE"} <= keys
 print("Both MFD indicator trees include EDIT, record feedback and stopwatch")
+
+# Right and left clicks must remain independent, with no duplicate press on release.
+center = panel.elements["PNT_POD_CENTER"].action
+assert (center[1], center[2]) == (11416, 11409)
+routed = []
+mouse.dispatch_action = lambda dev, cmd, *args: routed.append(cmd)
+for action in (center[2], center[1]):
+    mouse.SetCommand(action, 1)
+    mouse.SetCommand(action, 0)
+assert routed == [11409, 11416]
+assert any(b.down == 11409 for b in buttons.values())
+keyboard = profile.execute(Path("Input/F-117A/keyboard/default.lua").read_bytes()).keyCommands
+bindings_tv = [b for b in keyboard.values() if b.down == 11409]
+assert len(bindings_tv) == 1
+combo = bindings_tv[0].combos[1]
+assert combo.key == "T" and set(combo.reformers.values()) == {"RCtrl","RShift"}
+print("Center TV left/right click routes, button release, keyboard shortcut and joystick command passed")

@@ -1201,6 +1201,9 @@ BX.RIPPLE_SW_TIME = 0.3                            -- s the lever stays out befo
 -- command 11416 (SYSTEMS/clickable.lua). Spring-loaded: the lever (model arg 835) flicks for SW_TIME
 -- on a click or on RCtrl+I and springs back.
 BX.POD_C = {CMD = 11416, KEY = 92, SW_TIME = 0.3, t = 0}
+BX.TV_OVERLAY_CMD = 11409
+BX.tv_clean = false
+dev:listen_command(BX.TV_OVERLAY_CMD)
 dev:listen_command(BX.POD_C.CMD)
 dev:listen_command(BX.POD_C.KEY)
 -- PARK BRAKE switch (2026-11-21, user): left front panel below LDG LT (model arg 836, click 11417 via
@@ -1439,6 +1442,10 @@ function BX.set_mode(command)
 end
 
 function SetCommand(command, value)
+	if command == BX.TV_OVERLAY_CMD then
+		if (value or 1) ~= 0 then BX.tv_clean = not BX.tv_clean end
+		return
+	end
 	-- Observe the toggle once on press. Do not send another action to the simulator.
 	if command == BX.IRADS.TV_NIGHT then
 		if (value or 1) ~= 0 and BX.tv_live() then
@@ -2032,6 +2039,7 @@ function update()
 				local standby = powered and I.pos == 1
 				local live = powered and BX.tv_live()
 				if not powered or I.pos == 0 then I.night = false end
+				set("F117_TV_CLEAN", BX.tv_clean and 1 or 0)
 				set("F117_TV_OFF", powered and I.pos == 0 and 1 or 0)
 				set("F117_TV_STBY", standby and 1 or 0)
 				set("F117_TV_IR", live and I.pos == 2 and 1 or 0)

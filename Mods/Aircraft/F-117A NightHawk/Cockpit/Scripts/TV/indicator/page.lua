@@ -8,6 +8,14 @@ local green = {0, 255, 60, 255}
 local status = MakeFont(face, green)
 local seconds, ready = "F117_TV_WARM_SEC", "F117_TV_READY"
 
+-- Hide only this indicator. The native camera, power, timer and sensor modes keep running.
+local function add_overlay(e)
+	local index = #e.element_params
+	e.element_params[index + 1] = "F117_TV_CLEAN"
+	e.controllers[#e.controllers + 1] = {"parameter_in_range", index, -0.5, 0.5}
+	Add(e)
+end
+
 local function label(id, font, y, size, param, caption, fmt, x, align, reading)
 	local e = CreateElement "ceStringPoly"
 	e.name = "F117_TV_" .. id
@@ -23,7 +31,7 @@ local function label(id, font, y, size, param, caption, fmt, x, align, reading)
 	else
 		e.value = caption
 	end
-	Add(e)
+	add_overlay(e)
 end
 
 label("WARM", amber, 0.20, 0.008, seconds, "FLIR WARM UP")
@@ -58,4 +66,4 @@ lamp.indices = {0, 1, 2, 0, 2, 3}
 lamp.init_pos = {-0.51, 0}
 lamp.element_params = {ready}
 lamp.controllers = {{"parameter_in_range", 0, 0.5, 1.5}}
-Add(lamp)
+add_overlay(lamp)

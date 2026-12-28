@@ -42,6 +42,9 @@ for connector in indicator[4][1].values():
     assert connector.startswith("MFD-PLASHKA-") and connector.encode() in model
 lua.execute(Path(indicator[2]).read_bytes())
 lua.execute(Path(env.page_subsets[env.pages[env.init_pageID][1]]).read_bytes())
+i = source.index("BX.TV_OVERLAY_CMD =")
+lua.execute(source[i:source.index("dev:listen_command(BX.POD_C.CMD)", i)])
+assert env.dev[11409] and not env.BX.tv_clean
 i = source.index("BX.IRADS = {")
 lua.execute(source[i:source.index("\nfor c in pairs(BX.IRADS.CMD)",i)])
 i = source.index("\t\tlocal W = BX.IRADS\n", source.index("-- IRADS knobs and status lamps"))
@@ -66,14 +69,18 @@ def draw(steps=1, with_flight=False):
     for name, e in env.nodes.items():
         if not with_flight and e.element_params[1] == "F117_MAIN_BUS":
             continue
-        v = env.params[e.element_params[1]]
-        _, _, lo, hi = list(e.controllers[1].values())
-        if lo < v < hi:
-            if e.formats:
-                index = e.controllers[2][2] + 1  # DCS parameter indices start at zero.
-                visible[name] = e.formats[1] % env.params[e.element_params[index]]
+        text = e.value
+        for ctl in e.controllers.values():
+            v = env.params[e.element_params[ctl[2] + 1]]
+            if ctl[1] == "parameter_in_range":
+                if not ctl[3] < v < ctl[4]:
+                    break
+            elif ctl[1] == "text_using_parameter":
+                text = e.formats[ctl[3] + 1] % v
             else:
-                visible[name] = e.value
+                raise AssertionError(ctl[1])
+        else:
+            visible[name] = text
     return visible
 
 
@@ -183,3 +190,35 @@ env.params.F117_MAIN_BUS = 0
 env.BX.main_on = False
 assert draw(with_flight=True) == {}
 print("Center TV flight data: north wrap, IAS, signed barometric feet, zero, camera modes, Night TV and power passed")
+
+# CLEAN blanks every custom symbol, including the READY mesh. Device logic keeps running.
+def toggle():
+    env.SetCommand(11409, 1)
+    env.SetCommand(11409, 0)
+
+
+env.params.F117_MAIN_BUS = 1
+env.BX.main_on = env.BX.ag_mode = True
+pod.pos = 1
+pod.warm = 0
+assert draw(with_flight=True)["F117_TV_COUNT"] == "00:45"
+toggle()
+assert draw(2250, with_flight=True) == {}
+assert env.params.F117_FLIR_LAMP_G == 1
+toggle()
+assert "F117_TV_READY_LIGHT" in draw(with_flight=True)
+assert turn(1) == ir
+env.SetCommand(393, 1)
+full = fly(357, 231, 9000)
+assert {**ir, **night}.items() <= full.items()
+toggle()
+assert fly(123, 271, 13000) == {}
+assert pod.pos == 2 and pod.night and env.BX.tv_live()
+assert turn(1) == {}
+toggle()
+restored = draw(with_flight=True)
+assert {**lsr, **night}.items() <= restored.items()
+assert restored["F117_TV_HEADING"] == "HDG 123"
+assert restored["F117_TV_AIRSPEED"] == "IAS 271 KT"
+assert restored["F117_TV_ALTITUDE"] == "ALT 13000 FT"
+print("Clean view hides the complete overlay and restores current camera, timer and flight data")

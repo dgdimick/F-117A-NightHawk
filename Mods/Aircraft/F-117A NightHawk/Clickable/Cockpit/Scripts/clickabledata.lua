@@ -482,7 +482,8 @@ elements["PNT_EW_ICS"]              = uhf_knob("DLIR - Fantasmagoria Pod (Anti-R
 -- Designator To Center, as RCtrl+I); spring-loaded (SYSTEM/ext_sys.lua BX.POD_C)
 -- PARK BRAKE (below LDG LT): ON holds the wheel brakes; starts ON on the ground (SYSTEM/ext_sys.lua BX.PARK)
 f117_click("PNT_PARK_BRAKE", "PARK BRAKE - On / Off", 11417)
-f117_click("PNT_POD_CENTER", "TV Pod - Return To Centre (Target Designator To Center)", 11416)
+-- Use the existing two-button helper. Only the left click moves the spring-loaded switch.
+elements["PNT_POD_CENTER"] = uhf_knob("Center TV - Left: return camera to center / Right: toggle overlay", 11416, 11409)
 -- DCU-20/A37 knob: no function (user, 2026-11-30; was ripple amount). Its click spot PNT_FUEL_DUMP stays in the
 -- model but is not bound (nil also drops the earlier "Fuel Dump" definition). Ripple: STORES QTY or LCtrl+Space.
 elements["PNT_FUEL_DUMP"] = nil

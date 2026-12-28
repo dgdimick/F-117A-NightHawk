@@ -167,11 +167,12 @@ function SetCommand(command,value)
         if value ~= 0 then dispatch_action(nil, command) end
         return
     end
+    -- 11409 client overlay toggle (right click); 11416 recenter (left click)
     -- 11416 TV pod return-to-centre toggle above the centre screen (SYSTEM/ext_sys.lua BX.POD_C)
     -- 11417 PARK BRAKE switch (SYSTEM/ext_sys.lua BX.PARK)
     -- 11418 / 11419 KY-58 MODE knob to P / C, 11434 / 11435 KY-58 VOLUME down / up (SYSTEM/ext_sys.lua BX.KY)
     -- 11436-11439 COCKPIT LTS INST / CONSOLE knobs dimmer / brighter (BX.LT_STEP; FLOOD = 11496 / 11497 below)
-    if command == 11416 or command == 11417 or command == 11418 or command == 11419
+    if command == 11409 or command == 11416 or command == 11417 or command == 11418 or command == 11419
        or (command >= 11434 and command <= 11439) then
         if value ~= 0 then dispatch_action(nil, command) end
         return

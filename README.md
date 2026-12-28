@@ -6,6 +6,16 @@ Private workspace for reviewing the Burning Skies DCS cockpit. The starting poin
 
 These cockpit changes keep the original aircraft type. Install them on the pilot's PC. Restart the DCS client once after copying the files.
 
+### Toggle the center TV overlay
+
+Start with the overlay visible. **Right-click the TV return-to-center switch directly above the center screen** to hide all custom TV text and lights. Right-click again to restore them. Left-click still recenters the camera. The switch is a control shortcut for this mod.
+
+- Keyboard shortcut: **Right Ctrl + Right Shift + T**.
+- Joystick: in the F-117A controls, find **Center TV - Toggle Overlay / Clean View** under **Sensors** and assign a spare button.
+- Clean view lasts until you toggle back or start a fresh cockpit. Camera controls, night selection, flight data and warm-up keep running. DCS draws the native video and its built-in symbols independently.
+
+Restart the pilot's DCS client after updating. Test both clicks in the aircraft, try the shortcut and check that video stays visible while the added symbols disappear. No server, mission, camera export or viewport changes are required.
+
 ### Center TV camera status
 
 The powered center TV repeats the pilot's local flight instruments along its edges, even in camera OFF and STBY:
@@ -44,7 +54,7 @@ The powered warning panel lights OXY LOW at or below 1.0 L on the 5 L gauge. Thi
 
 ### Assigning joystick buttons
 
-Open **Options ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
+Open **Options ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
 
 | Command | Action |
 | --- | --- |
@@ -55,7 +65,7 @@ Open **Options ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢Ãƒ�
 - **G meter**. On either MFD, select MENU, FLIGHT, then RST (button 6). Both peak hands return to the current G reading. The display also clears peak G and angle of attack. The automatic reset at rest still works.
 - **Bingo fuel**. Hover over the Bingo knob. Left click or wheel down lowers the threshold. Right click or wheel up raises it. Each step is 500 lb, from 500 to 13,000 lb. The initial setting is 3,000 lb. Both FUEL pages and the caution share the same number.
 
-For a fresh v1.1.0 installation, back up the following files in your Saved Games aircraft folder and copy these nine files into their matching locations. Restart the pilot's DCS client before testing. Restore the backup to roll back.
+For a fresh v1.1.0 installation, back up the following files in your Saved Games aircraft folder and copy these ten files into their matching locations. Restart the pilot's DCS client before testing. Restore the backup to roll back.
 
 - `Clickable/Cockpit/Scripts/clickabledata.lua`
 - `Clickable/Cockpit/Scripts/SYSTEMS/clickable.lua`
@@ -66,6 +76,7 @@ For a fresh v1.1.0 installation, back up the following files in your Saved Games
 - `Cockpit/Scripts/device_init.lua`
 - `Cockpit/Scripts/TV/indicator/init.lua` (new)
 - `Cockpit/Scripts/TV/indicator/page.lua` (new)
+- `Input/F-117A/keyboard/default.lua`
 
 ## Project history
 
@@ -88,4 +99,4 @@ The check compiles the Lua files and simulates DCS calls to check the aircraft d
 
 ## Credits and license
 
-F-117A NightHawk mod ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.
+F-117A NightHawk mod ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.

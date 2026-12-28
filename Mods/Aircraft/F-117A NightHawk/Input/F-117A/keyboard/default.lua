@@ -110,6 +110,7 @@ join(res.keyCommands,{
 {combos = {{key = 'I'}}, down = iCommandPlaneRadarOnOff, name = _('ICS Switch - Anti-Radar Mode (Fantasmagoria Pod) On/Off'), category = _('Sensors')},
 {combos = {{key = 'O', reformers = {'RShift'}}}, down = iCommandPlaneLaserRangerOnOff, name = _('Laser Ranger On/Off'), category = _('Sensors')},
 {combos = {{key = 'O', reformers = {'RCtrl'}}}, down = iCommandPlaneNightTVOnOff, name = _('Night Vision (FLIR or LLTV) On/Off'), category = _('Sensors')},
+{combos = {{key = 'T', reformers = {'RCtrl', 'RShift'}}}, down = 11409, name = _('Center TV - Toggle Overlay / Clean View'), category = _('Sensors')},
 {combos = {{key = ';'}}, pressed = iCommandPlaneRadarUp, up = iCommandPlaneRadarStop, name = _('Target Designator Up'), category = _('Sensors')},
 {combos = {{key = '.'}}, pressed = iCommandPlaneRadarDown, up = iCommandPlaneRadarStop, name = _('Target Designator Down'), category = _('Sensors')},
 {combos = {{key = ','}}, pressed = iCommandPlaneRadarLeft, up = iCommandPlaneRadarStop, name = _('Target Designator Left'), category = _('Sensors')},
