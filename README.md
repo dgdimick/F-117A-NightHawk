@@ -6,13 +6,15 @@ Private workspace for reviewing the Burning Skies DCS cockpit. The starting poin
 
 These cockpit changes keep the original aircraft type. Install them on the pilot's PC. Restart the DCS client once after copying the files.
 
-### Center TV warm-up and READY lamp
+### Center TV camera status
 
-With the main bus powered, turn the FLIR knob to STBY. The center TV shows FLIR WARM UP and counts down in amber from 00:45. A green square and READY replace the count when the existing FLIR lamp turns green. READY means the warm-up is complete. The existing A/G requirement still applies to the operating positions.
+With power on, check the upper left of the center TV for **CAM OFF**, **CAM STBY**, **CAM IR**, or **CAM IR/LSR**. The last two indicate the selected camera mode. IR/LSR does not confirm that the laser is firing.
 
-Selecting IR or IR/LSR clears the overlay for the native video. OFF hides the display and retains the mod's partial warm-up. Switching back to STBY resumes the count. Loss of main power blanks the symbols. The existing engine shutdown logic clears the accumulated warm-up. This display uses cockpit state only, with no new mission, server, export or viewport setup.
+In STBY the amber countdown starts at 00:45. The green READY square follows the existing FLIR lamp. OFF pauses the countdown. Removing main power blanks the display, and the mod's engine shutdown logic clears the accumulated warm-up.
 
-In the simulator, check text orientation and brightness at STBY, confirm READY agrees with the green panel lamp and check the video in both operating positions. For rollback, restore the two previous scripts and remove only the two added TV scripts listed below.
+Select ATK and turn the warmed FLIR knob to IR. Press **Right Ctrl + O** (default Night TV binding) to toggle **NIGHT TV** at upper right. The existing joystick command uses the same path. Night TV and goggles are separate. The label tracks the pilot's toggle while the camera is active. DCS supplies no direct video-mode confirmation to this script. The selection is hidden in STBY, retained between IR and IR/LSR, and cleared at OFF or power loss.
+
+For an in-game check, confirm the labels are readable with video active, alternate Night TV twice and compare the image to the indicator. The large countdown and READY symbols clear in video mode. This client display uses existing cockpit commands. No new server, mission, export or viewport configuration is needed.
 
 ### Mode panel below the HUD
 
@@ -34,7 +36,7 @@ The powered warning panel lights OXY LOW at or below 1.0 L on the 5 L gauge. Thi
 
 ### Assigning joystick buttons
 
-Open **Options ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
+Open **Options ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Controls**, select **F-117A**, and choose **Instruments**. Double-click the cell in your joystick column, press the desired button and confirm. The update leaves all three buttons unassigned until you choose them.
 
 | Command | Action |
 | --- | --- |
@@ -78,4 +80,4 @@ The check compiles the Lua files and simulates DCS calls to check the aircraft d
 
 ## Credits and license
 
-F-117A NightHawk mod Ãƒâ€šÃ‚Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.
+F-117A NightHawk mod ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Chazz Barramundi. External model by JINXX. Project additions include the cockpit review and offline checks. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See [LICENCE.txt](LICENCE.txt) for the original terms.

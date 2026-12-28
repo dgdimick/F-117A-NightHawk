@@ -5,15 +5,16 @@ SetScale(FOV)
 local face = {class = "ceUITTF", ttf = "DejaVuLGCSansMono-Bold.ttf", size = 22}
 local amber = MakeFont(face, {255, 185, 40, 255})
 local green = {0, 255, 60, 255}
+local status = MakeFont(face, green)
 local seconds, ready = "F117_TV_WARM_SEC", "F117_TV_READY"
 
-local function label(id, font, y, size, param, caption, fmt)
+local function label(id, font, y, size, param, caption, fmt, x, align)
 	local e = CreateElement "ceStringPoly"
 	e.name = "F117_TV_" .. id
 	e.material = font
-	e.alignment = "CenterCenter"
+	e.alignment = align or "CenterCenter"
 	e.stringdefs = {size, size * 0.85, 0, 0}
-	e.init_pos = {0, y}
+	e.init_pos = {x or 0, y}
 	e.element_params = {param}
 	e.controllers = {{"parameter_in_range", 0, 0.5, 99.5}}
 	if fmt then
@@ -27,7 +28,17 @@ end
 
 label("WARM", amber, 0.20, 0.008, seconds, "FLIR WARM UP")
 label("COUNT", amber, -0.10, 0.014, seconds, nil, "00:%02.0f")
-label("READY_TEXT", MakeFont(face, green), 0, 0.012, ready, "READY")
+label("READY_TEXT", status, 0, 0.012, ready, "READY")
+
+-- The mode names refer to the knob position, independent of laser firing and HUD brightness.
+local function mode(id, caption)
+	label(id .. "_LABEL", status, 0.80, 0.006, "F117_TV_" .. id, caption, nil, -0.86, "LeftCenter")
+end
+mode("OFF", "CAM OFF")
+mode("STBY", "CAM STBY")
+mode("IR", "CAM IR")
+mode("IR_LSR", "CAM IR/LSR")
+label("NIGHT_LABEL", status, 0.80, 0.006, "F117_TV_NIGHT", "NIGHT TV", nil, 0.86, "RightCenter")
 
 local lamp = CreateElement "ceMeshPoly"
 lamp.name = "F117_TV_READY_LIGHT"

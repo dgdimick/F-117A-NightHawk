@@ -1151,6 +1151,13 @@ BX.ics_on = false
 BX.IRADS = {WARM_S = 45, RED_S = 2, INIT_S = 3, t = 0,
 	CMD = {[11980] = {"FLIR", -1}, [11981] = {"FLIR", 1}, [11982] = {"DLIR", -1}, [11983] = {"DLIR", 1}},
 	FLIR = {pos = 0, warm = 0}, DLIR = {pos = 0, warm = 0}}
+-- Same Night TV action as the existing keyboard, joystick and clickable sensor controls.
+BX.IRADS.TV_NIGHT = 393
+dev:listen_command(BX.IRADS.TV_NIGHT)
+function BX.tv_live()
+	return BX.main_on and BX.ag_mode and eos_on and BX.IRADS.FLIR.pos >= 2
+end
+
 for c in pairs(BX.IRADS.CMD) do dev:listen_command(c) end
 -- DLIR needs the Fantasmagoria pod on the jet (2026-11-24, user): it shows when a station on the STORES page
 -- carries the "FAN POD" label (params F117_ST_S<i>_LBL from STORES/stores.lua, label number = position of
@@ -1432,6 +1439,13 @@ function BX.set_mode(command)
 end
 
 function SetCommand(command, value)
+	-- Observe the toggle once on press. Do not send another action to the simulator.
+	if command == BX.IRADS.TV_NIGHT then
+		if (value or 1) ~= 0 and BX.tv_live() then
+			BX.IRADS.FLIR.night = not BX.IRADS.FLIR.night
+		end
+		return
+	end
 	local csw = BX.CMD_SW[command]
 	if csw then
 		local k = csw[1]
@@ -2009,9 +2023,17 @@ function update()
 			set(nm .. "R", (batt and red) and 1 or 0)
 			set(nm .. "Y", (batt and yellow) and 1 or 0)
 			set(nm .. "G", (batt and green) and 1 or 0)
-			-- Share the knob's warm-up state. Blank the overlay before the native video starts.
+			-- Reflect the existing FLIR controls. The two small corner labels leave the video center clear.
 			if pod == "FLIR" then
-				local standby = batt and BX.main_on and I.pos == 1
+				local powered = batt and BX.main_on
+				local standby = powered and I.pos == 1
+				local live = powered and BX.tv_live()
+				if not powered or I.pos == 0 then I.night = false end
+				set("F117_TV_OFF", powered and I.pos == 0 and 1 or 0)
+				set("F117_TV_STBY", standby and 1 or 0)
+				set("F117_TV_IR", live and I.pos == 2 and 1 or 0)
+				set("F117_TV_IR_LSR", live and I.pos == 3 and 1 or 0)
+				set("F117_TV_NIGHT", live and I.night and 1 or 0)
 				set("F117_TV_WARM_SEC", standby and not green and math.ceil(W.WARM_S - I.warm) or 0)
 				set("F117_TV_READY", standby and green and 1 or 0)
 			end
